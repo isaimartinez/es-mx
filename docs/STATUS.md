@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phases 1 to 3 are done. Next is phase 4, in its own session.
+**Now:** phases 1 to 3 are done. Phase 4 is in progress in `feat/measure`: Qwen3 4B is measured, and Claude Haiku 5.5 waits for the owner's yes to its cost.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -85,6 +85,21 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - **`informalAsks` and `formalAsks`** in `register.ts`, which decide the register in `auto`.
 
 **Also approved that day:** [decision 10](decisions.md#10-what-reply-does-where-the-plan-did-not-say), with a provider that fails giving the safe text instead of rejecting.
+
+### Phase 4, in progress
+
+- [x] The 43 cases of Sinred and 19 new ones, the scorer and the runner, committed before any model ran
+- [x] Qwen3 4B, with the 372 replies in [`results/`](../results/README.md)
+- [ ] Claude Haiku 5.5. **It needs the owner's yes** and a key in `.env`
+- [ ] The summary with both models
+
+**What Qwen3 4B showed:**
+
+- The layer fixes the register, and that is all of its gain. It repaired nothing.
+- **The model copies the examples in the instructions,** above all «25 de marzo de 2027». It is a problem of `src/data/replies.ts`, reported in [the results](../results/README.md#what-it-broke) and not changed here, because a fix made after seeing the score has to be measured again.
+- Asking for dates in words breaks a JSON that needs AAAA-MM-DD.
+
+**For the owner to judge, as a native speaker:** the Spanish of the new cases in `evals/cases/appointments.json`, the word lists in `evals/cases/patterns.ts`, and if "Su cita será el jueves" does take the appointment as made.
 
 ### Details that are easy to lose
 
