@@ -1,6 +1,6 @@
 # Rules
 
-The first list, for the owner to approve. All the examples are fictional. Nothing here is implemented.
+The first list, approved by the owner on 2026-12-23. All the examples are fictional. Nothing here is implemented yet.
 
 **Severity.** An `error` triggers a repair. A `warning` is reported and changes nothing.
 
@@ -31,8 +31,8 @@ The first list, for the owner to approve. All the examples are fictional. Nothin
 | `spain-coger` | error | "Puede coger el autobús en la esquina." <br> "Coja su turno en recepción." | "Puede tomar el autobús en la esquina." <br> "Recoja su receta en recepción." |
 | `spain-vocabulary` | warning | "Puede aparcar en la entrada." <br> "Abra el enlace en su ordenador." | "Puede estacionarse en la entrada." <br> "Tenemos una unidad móvil de rayos X." |
 
-- **For the owner:** "coger el teléfono" would be a `warning`, not an `error`. Is that right?
-- **For the owner:** "conducir" would stay out of the list, because of "licencia de conducir". Is that right?
+- "Coger el teléfono" is a `warning`, not an `error`.
+- "Conducir" is not in the list, because of "licencia de conducir".
 - "Coche" passes. It is also used in Mexico, and Sinred accepts it.
 
 ## Forms from the Río de la Plata

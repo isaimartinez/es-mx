@@ -1,17 +1,17 @@
 # Status
 
-**Now:** phase 0 is written and waits for the owner's approval. There is no code.
+**Now:** phase 0 is done and approved. Next is phase 1, in its own session. There is no code.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
-## Waiting for the owner
+## Approved by the owner on 2026-12-23
 
-| # | Question | Proposal |
-| --- | --- | --- |
-| 1 | Which name? | `es-mx`. The other two are in [decision 1](decisions.md#1-name) |
-| 2 | Are the rules right for a native speaker? | The 18 in [`rules.md`](rules.md). Two need an opinion: "coger el teléfono" and "conducir" |
-| 3 | What to do with the CURP check digit, whose formula is not in any official source found? | Leave it out until there is a source. See [decision 9](decisions.md#9-the-curp-validator-is-written-from-scratch) |
-| 4 | Can `understand` stop returning `intents`? | Yes. See [decision 4](decisions.md#4-changes-to-the-target-api) |
+| Question | Decision |
+| --- | --- |
+| Name | `es-mx` |
+| Rules | The 18 in [`rules.md`](rules.md). "Coger el teléfono" is a `warning`, and "conducir" passes |
+| Check digit of the CURP and the RFC | Left out until there is an official source for the formula. See [decision 9](decisions.md#9-the-curp-validator-is-written-from-scratch) |
+| `intents` in `understand` | Not returned. See [decision 4](decisions.md#4-changes-to-the-target-api) |
 
 ## Phases
 
@@ -19,7 +19,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 | Phase | Work | Done when |
 | --- | --- | --- |
-| **0. Plan**, waiting for approval | These documents | The owner approves them |
+| **0. Plan**, done | These documents | The owner approves them |
 | **1. `check`** | The rules engine, the approved rules, the command line (`npx es-mx check "texto"` and `--file`) | Every rule has tests that pass and tests that fail, and the known false positives are tested |
 | **2. `understand`** | Times, rest days, money and IDs, each with `confidence` and, if ambiguous, `clarify` | Table tests with a fixed `now`, and every official rule has its source |
 | **3. `reply`** | The instructions, two providers, and generate, check, repair, fall back | Tests with a fake provider that fails on purpose and then gets it right. Attempts, latency and tokens are recorded |

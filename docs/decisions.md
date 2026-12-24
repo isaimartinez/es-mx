@@ -1,6 +1,6 @@
 # Decisions
 
-All of these are proposals until the owner approves phase 0.
+The owner approved all of these on 2026-12-23.
 
 ## 1. Name
 
@@ -8,7 +8,7 @@ On 2026-12-23 none of the three existed on npm or under `isaimartinez` on GitHub
 
 | Name | For | Against |
 | --- | --- | --- |
-| **`es-mx`**, proposed | It is the language code, so it says exactly what it covers | Hard to search for, and it sounds like a translation file |
+| **`es-mx`**, chosen | It is the language code, so it says exactly what it covers | Hard to search for, and it sounds like a translation file |
 | `capa-mx` | "Capa" means layer, which is what it is | Says nothing to someone who does not speak Spanish |
 | `ahorita` | Easy to remember, and it is the best example of the problem: it can mean now, later or never | Does not say what it does |
 
