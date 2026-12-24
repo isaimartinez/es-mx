@@ -12,7 +12,7 @@ export type Layer = {
   check: (text: string, context?: Pick<CheckOptions, "facts" | "input">) => Finding[];
 };
 
-export const REGISTERS: readonly Register[] = ["usted", "tu", "auto"];
+const REGISTERS: readonly Register[] = ["usted", "tu", "auto"];
 
 export function createLayer({ register = "auto" }: LayerOptions = {}): Layer {
   // Without this, a typo in plain JavaScript would turn off the register rules in silence.
