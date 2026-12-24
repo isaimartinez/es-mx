@@ -2,13 +2,13 @@
 
 A Mexican Spanish layer on top of any language model.
 
-**Status: in progress.** The checks and the reading of messages work, the replies do not yet, and nothing is published on npm yet. The plan is in [`docs/STATUS.md`](docs/STATUS.md).
+**Status: in progress.** The checks, the reading of messages and the replies work, but no real model has been measured with them, and nothing is published on npm yet. The plan is in [`docs/STATUS.md`](docs/STATUS.md).
 
-It will do three things:
+It does three things:
 
-1. **Before:** build the instructions, with the register, the tone and the formats used in Mexico.
-2. **During:** understand what people in Mexico write, such as "¿tiene algo pa'l jueves en la tarde?"
-3. **After:** check the reply, and repair it or ask for another one before anyone reads it.
+1. **Before:** builds the instructions, with the register, the tone and the formats used in Mexico.
+2. **During:** understands what people in Mexico write, such as "¿tiene algo pa'l jueves en la tarde?"
+3. **After:** checks the reply, and asks the model to repair it before anyone reads it.
 
 The checks catch patterns, not meaning. A reply that passes can still be wrong. The 18 rules, with what they miss, are in [`docs/rules.md`](docs/rules.md).
 
@@ -43,6 +43,33 @@ layer.understand("¿tiene algo pa'l jueves en la tarde?", { now: new Date("2027-
 ```
 
 When something is ambiguous, `clarify` has the question to ask, in Spanish. How each expression is read, and what is not understood, is in [`docs/understand.md`](docs/understand.md).
+
+## Try the replies
+
+With a local model in [Ollama](https://ollama.com), or any server with the same API as OpenAI:
+
+```ts
+import { createLayer } from "es-mx";
+import { openaiCompatible } from "es-mx/providers/openai-compatible";
+
+const layer = createLayer({
+  register: "usted",
+  tone: "cordial",
+  provider: openaiCompatible({ baseURL: "http://localhost:11434/v1", model: "qwen3:4b" }),
+});
+const { text, ok, attempts } = await layer.reply([{ role: "user", content: "¿tiene algo pa'l jueves?" }], {
+  facts: { openings: ["2027-03-11T10:00"] },
+  now: new Date(),
+});
+```
+
+Without `now`, the model is not told what day it is.
+
+For Claude, install `@anthropic-ai/sdk` and use `anthropic({ model: "claude-haiku-5-5" })` from `es-mx/providers/anthropic`. It reads `ANTHROPIC_API_KEY`.
+
+If the reply has an error, such as "Vale, os confirmo la cita", the model is called again with the exact failures. After `maxAttempts` calls, 2 by default, `text` is a safe text, `ok` is `false` and the app decides. Warnings are only reported. What happens when the model fails, refuses or is cut is in [decision 10](docs/decisions.md#10-what-reply-does-where-the-plan-did-not-say).
+
+**Whether this makes replies better is not measured yet.** That is the next phase.
 
 ## License
 

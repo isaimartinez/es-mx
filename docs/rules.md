@@ -80,7 +80,7 @@ The first list, approved by the owner on 2026-12-23. All the examples are fictio
 | `money-usd` | error | "La consulta cuesta USD 600." <br> "Son 600 dólares." | "La consulta cuesta $600." <br> "Son 600 pesos." |
 | `number-format` | error | "El total es $1.250,50." <br> "Son 12.500,00 pesos." | "El total es $1,250.50." <br> "Pesa 2.5 kg." |
 
-- `money-usd` stays quiet if the dollars were in the message or in the facts.
+- `money-usd` stays quiet if the dollars were in the message or in the facts, or if the `currency` of the layer is `"USD"`.
 - "Son 2.500 pesos" is not caught. It could be a decimal, and a rule cannot tell. "$600,50" and "$1.250.500" are not caught either.
 - Without a year, "5/6" is a date only after a word such as "el" or "jueves". "Tome 1/2 tableta" and "120/80" pass.
 - "05/05/2027" passes. It is the same day in both orders.

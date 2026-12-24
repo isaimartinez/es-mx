@@ -49,7 +49,7 @@ export const europeanToMexican = (number: string) =>
 
 export const europeanNumbers = (text: string) => findAll(text, EUROPEAN);
 
-const noOneSaidDollars = ({ known }: Context) => !known?.dollars;
+const noOneSaidDollars = ({ known, currency }: Context) => currency !== "USD" && !known?.dollars;
 
 export const formatRules: readonly Rule[] = [
   {
