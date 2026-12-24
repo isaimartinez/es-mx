@@ -1,13 +1,24 @@
+import { afterFraction, beforeShortDate } from "../data/dates.ts";
 import { amountWords, dollarWords } from "../data/money.ts";
 import type { Context, Match, Rule } from "./engine.ts";
 import { anyOf, findAll, wholeWords } from "./text.ts";
+
+/** "5/6" where it can only be a date. `write` is how the text writes its words. */
+export const shortDate = (write = (word: string) => word) => {
+  const before = anyOf(beforeShortDate.map(write));
+  const after = anyOf(afterFraction.map(write));
+  return new RegExp(
+    `(?<=(?<!\\p{L})${before}\\s+)(?<day>\\d{1,2})/(?<month>\\d{1,2})(?![\\d/-]|\\s+(?:de\\s+)?${after}(?!\\p{L}))`,
+    "giu",
+  );
+};
 
 // With the year it is a date. Without it, "5/6" can also be a fraction, as in "1/2 tableta", so it
 // needs a word before, as in "el 5/6".
 const NUMERIC_DATE = [
   /(?<![\d/.-])(\d{1,2})\/(\d{1,2})\/(?:\d{4}|\d{2})(?![\d/-])/g,
   /(?<![\d/.-])(\d{1,2})([-.])(\d{1,2})\2\d{4}(?![\d/-])/g,
-  /(?<=(?<!\p{L})(?:el|del|al|día|fecha:?)\s+)(\d{1,2})\/(\d{1,2})(?![\d/-])/giu,
+  shortDate(),
 ];
 
 type NumericDate = Match & { first: number; second: number };
@@ -27,7 +38,7 @@ const span = ({ start, end }: Match): Match => ({ start, end });
 const AMOUNT = "(?:\\$\\s?)?\\d[\\d.,]*(?:\\s+(?:mil|millones|millón))?";
 const DOLLARS = `(?:USD|${anyOf(dollarWords)})`;
 const dollars = new RegExp(
-  `(?<![\\p{L}\\p{N}])(?:(?:USD|US\\$|U\\$S)\\s?\\$?\\s?\\d(?:[\\d.,]*\\d)?|(?:${AMOUNT}|${anyOf(amountWords)})\\s*(?:de\\s+)?${DOLLARS}(?!\\p{L}))`,
+  `(?<![\\p{L}\\p{N}]|\\d[.,])(?:(?:USD|US\\$|U\\$S)\\s?\\$?\\s?\\d(?:[\\d.,]*\\d)?|(?:${AMOUNT}|${anyOf(amountWords)})\\s*(?:de\\s+)?${DOLLARS}(?!\\p{L}))`,
   "giu",
 );
 

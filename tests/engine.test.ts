@@ -70,6 +70,12 @@ test("the same text gives the same findings twice", () => {
   assert.deepEqual(layer.check(text), layer.check(text));
 });
 
+test("a long reply made to be slow is not slow", () => {
+  const start = performance.now();
+  for (const piece of ["1.250.", "a.", "1", '"a ', "[", "Ana de la "]) layer.check(piece.repeat(6000), { facts: {} });
+  assert.ok(performance.now() - start < 1500);
+});
+
 test("an unknown register is an error, not a layer that finds nothing", () => {
   // @ts-expect-error: what plain JavaScript could pass
   assert.throws(() => createLayer({ register: "formal" }), /usted, tu, auto/);

@@ -25,7 +25,7 @@ export function hideForeignText(text: string): string {
   for (const quote of QUOTES) result = result.replace(quote, blank);
   return (
     result
-      .replace(/(?:https?:\/\/|www\.)[^\s)]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi, blank)
+      .replace(/(?:https?:\/\/|www\.)[^\s)]+|(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi, blank)
       // Ported from Sinred, evals/check.ts at 596dd7d (MIT, same owner): a gap is for the person to
       // fill in. The text of a link, "[texto](https://...)", is read by everyone, so it stays.
       .replace(/\[[^\]\n]*\](?!\()/g, blank)

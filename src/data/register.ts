@@ -23,7 +23,7 @@ export const informalWords = [
   ...["tendrás", "podrás", "deberás", "recibirás", "estarás", "serás", "harás", "verás", "encontrarás", "necesitarás"],
   ...["tendrías", "podrías", "deberías", "querrías", "gustarías", "quisieras", "pudieras", "tuvieras", "necesitarías"],
   // Orders that cannot be anything else
-  ...["haz", "hazlo", "hazla", "ponte", "dime", "dinos", "avísame", "avísanos", "llámame", "llámanos", "escríbeme"],
+  ...["hazlo", "hazla", "ponte", "dime", "dinos", "avísame", "avísanos", "llámame", "llámanos", "escríbeme"],
   ...["escríbenos", "mándame", "mándanos", "envíame", "envíanos", "confírmame", "confírmanos", "cuéntame", "cuéntanos"],
   ...["permíteme", "permítenos", "déjame", "déjanos", "espérame", "espéranos", "contáctame", "contáctanos"],
   ...["respóndeme", "respóndenos", "pásame", "ayúdame", "ayúdanos", "márcame", "márcanos", "indícame", "indícanos"],

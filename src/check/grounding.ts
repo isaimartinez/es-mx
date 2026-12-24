@@ -1,7 +1,7 @@
 import { hourWords, months, numberWords, weekdays } from "../data/dates.ts";
 import { knownNames, shortTitles } from "../data/names.ts";
 import type { Match, Rule } from "./engine.ts";
-import { europeanNumbers, europeanToMexican, mentionsDollars } from "./formats.ts";
+import { europeanNumbers, europeanToMexican, mentionsDollars, shortDate } from "./formats.ts";
 import { anyOf, compose, wholeWords } from "./text.ts";
 
 /** What the app knows, as plain data. The names of the keys count too, such as `{ jueves: ["10:00"] }`. */
@@ -54,14 +54,14 @@ const ISO =
   /(?<!\d)(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})(?:[t ](?<hour>\d{2}):(?<minute>\d{2})[\d:.]*(?:z|[+-]\d{2}:?\d{2})?)?(?!\d)/g;
 const NUMERIC_DATE =
   /(?<![\d/.-])(?<day>\d{1,2})(?<separator>[/-])(?<month>\d{1,2})\k<separator>(?<year>\d{4}|\d{2})(?![\d/-])/g;
-const SHORT_DATE = /(?<=(?<![a-z])(?:el|del|al|dia|fecha:?)\s+)(?<day>\d{1,2})\/(?<month>\d{1,2})(?![\d/-])/g;
+const SHORT_DATE = shortDate(fold);
 // "jueves 11 de marzo de 2027", "11 mar", "1° de mayo", "primero de mayo"
 const DAY_MONTH = wholeWords(
   `(?:${WEEKDAY},?\\s+(?:el\\s+)?)?(?<day>\\d{1,2}|primero)(?:o|ro|er|[°º])?\\.?\\s+(?:de\\s+)?${MONTH}(?:,?\\s+(?:del?\\s+)?${YEAR})?`,
 );
 const MONTH_DAY = wholeWords(`${MONTH}\\s+(?<day>\\d{1,2})(?!\\d|:|\\s+de)(?:,?\\s+${YEAR})?`);
 // "jueves 11", but not "jueves 11:00" or "jueves 11 am"
-const WEEKDAY_DAY = wholeWords(`${WEEKDAY}\\s+(?<day>\\d{1,2})(?!\\d|:|\\s*(?:${PERIOD}|h(?:rs?|oras)?(?![a-z])))`);
+const WEEKDAY_DAY = wholeWords(`${WEEKDAY}\\s+(?<day>\\d{1,2})(?!\\d|[:/]|\\s*(?:${PERIOD}|h(?:rs?|oras)?(?![a-z])))`);
 const WEEKDAY_ALONE = wholeWords(`(?<!santo\\s)${WEEKDAY}`);
 const WEEKDAY_RANGE = wholeWords(`(?<from>${anyOf(weekdays)})\\s+a\\s+(?<to>${anyOf(weekdays)})`);
 
@@ -229,7 +229,7 @@ function knowsDate(known: Known, { weekday, day, month, year }: DateMention): bo
 const span = ({ start, end }: Span): Match => ({ start, end });
 
 const NAME = /(?<![\p{L}\p{N}])\p{Lu}[\p{L}'’-]*(?: +(?:(?:de|del|la|las|los) +){0,2}\p{Lu}[\p{L}'’-]*)*/gu;
-const STARTS_SENTENCE = /(?:^|[.!?…:;¿¡\n])[\s\p{P}\p{S}]*$/u;
+const STARTS_SENTENCE = /(?:^|[.!?…:;¿¡(\n])[\s\p{P}\p{S}]*$/u;
 const AFTER_TITLE = new RegExp(`(?<!\\p{L})${anyOf(shortTitles)}\\. *$`, "iu");
 
 /** Words with a capital in the middle of a sentence. The first word of a sentence says nothing. */

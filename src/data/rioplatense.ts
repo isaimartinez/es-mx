@@ -1,5 +1,6 @@
 // Left out because they are something else in Mexico: "pedí", "recibí", "elegí", "escribí" and
-// "salí" are what I did, and "dale", "acá", "turno" and "plata" are common words.
+// "salí" are what I did, and "dale", "acá", "turno" and "plata" are common words, and so is
+// "pileta", which is a sink.
 
 export const voseoWords = [
   ...["vos", "sos", "podés", "tenés", "querés", "sabés", "hacés", "debés", "necesitás", "llamás", "mandás", "esperás"],
@@ -26,7 +27,6 @@ export const rioplatenseVocabulary: readonly (readonly [words: readonly string[]
   [["subte"], "metro"],
   [["heladera", "heladeras"], "refrigerador"],
   [["remera", "remeras"], "playera"],
-  [["pileta", "piletas"], "alberca"],
   [["birome", "biromes"], "pluma"],
   [["guita"], "dinero"],
   [["nafta"], "gasolina"],

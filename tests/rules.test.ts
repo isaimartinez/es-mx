@@ -24,6 +24,7 @@ describe("register-tu-in-usted", () => {
     ["Por favor, confirma su asistencia.", "confirma"],
     ["Avísame si necesita otra hora.", "Avísame"],
     ["No olvides su receta.", "olvides"],
+    ["Haz su pago en caja.", "Haz"],
     // False positives
     ["¿Gusta un té mientras espera?"],
     ["El área de TI ya revisó su cuenta."],
@@ -34,6 +35,7 @@ describe("register-tu-in-usted", () => {
     ["Sus citas, dudas y consultas las ve la doctora."],
     ["¿Prefiere que le hable de tú?"],
     ["Estas son sus opciones."],
+    ["El estudio revisa el haz de His."],
     ["Ustedes pueden pasar juntos."],
   ]);
 });
@@ -52,6 +54,7 @@ describe("register-usted-in-tu", () => {
     ["Dile que no se preocupe y que venga el lunes."],
     ["Te aviso para que pase tu mamá."],
     ["Pase lo que pase, te aviso."],
+    ["Haga frío o calor, te espero."],
     ["¿Quieres que te hable de usted?"],
     ["Escríbannos cuando quieran."],
   ]);
@@ -88,6 +91,7 @@ describe("spain-vosotros", () => {
     ["Os confirmo la cita.", "Os"],
     ["¿Podéis venir el jueves con vuestro hijo?", "Podéis", "vuestro"],
     ["Avisadnos si venís.", "Avisadnos", "venís"],
+    ["Creí que veníais.", "veníais"],
     // False positives
     ["Su cita es el dieciséis de marzo."],
     ["La app funciona en iOS y el sistema es un OS propio."],
@@ -144,6 +148,7 @@ describe("spain-vocabulary", () => {
     ["Puede aparcar en la entrada.", "aparcar"],
     ["Abra el enlace en su ordenador.", "ordenador"],
     ["Le llamo a su móvil.", "móvil"],
+    ["Lo espero en el parking.", "parking"],
     ["Vaya a por su receta y su DNI.", "Vaya a por", "DNI"],
     // False positives
     ["Puede estacionarse en la entrada."],
@@ -180,6 +185,7 @@ describe("rioplatense-vocabulary", () => {
     // False positives
     ["Pase con su turno a la ventanilla 3."],
     ["Su anillo es de plata."],
+    ["Lave la herida en la pileta."],
     ["Un libro sobre el Che, muy bueno."],
     ["La calle Che Guevara."],
   ]);
@@ -235,10 +241,12 @@ describe("date-ambiguous", () => {
     ["Su cita es el 03/04/2027.", "03/04/2027"],
     ["Nos vemos el 5/6.", "5/6"],
     ["Del 5/6 al 7/6.", "5/6", "7/6"],
+    ["Hay lugar el miércoles 5/6.", "5/6"],
     // False positives
     ["Su cita es el 3 de abril de 2027."],
     ["Nos vemos el 15/6."],
     ["Tome 1/2 tableta cada 8 horas."],
+    ["Lunes 1/2 tableta, y el martes 3/4 de tableta."],
     ["Su cita es el 05/05/2027."],
   ]);
 });
@@ -336,6 +344,8 @@ describe("ungrounded-date", () => {
       ["Hay lugar el jueves."],
       ["Es el jueves 11 de marzo de 2027."],
       ["Es el 11/03/2027."],
+      ["Hoy jueves 11/03 hay lugar."],
+      ["Hoy 12/03 hay lugar.", "12/03"],
       ["Es el jueves 11 a las 10:00."],
       ["Los jueves a las 10:00."],
       ["¿Qué día le acomoda?"],
@@ -364,6 +374,7 @@ describe("ungrounded-name", () => {
       // False positives
       ["Lo atiende la doctora."],
       ["¡Buenas tardes! Con gusto."],
+      ["Hay dos opciones (Consulta o estudio)."],
       ["Escríbanos por WhatsApp o en Google Maps."],
       ["Traiga su CURP y su carnet del IMSS."],
       ["Hola, ¿Qué día puede?\n- Consulta\n- Estudio"],

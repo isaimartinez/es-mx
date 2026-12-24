@@ -3,6 +3,18 @@
 /** In the order of Date.getUTCDay(). */
 export const weekdays = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 
+/** Before "5/6" they make it a date. With accents, because the rules about formats keep them. */
+export const beforeShortDate = [
+  ...["el", "del", "al", "día", "fecha", "fecha:", "hoy"],
+  ...["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+];
+
+/** After "1/2" they make it a fraction: "lunes 1/2 tableta". */
+export const afterFraction = [
+  ...["tableta", "tabletas", "pastilla", "pastillas", "cápsula", "comprimido", "ámpula", "dosis", "sobre"],
+  ...["taza", "tazas", "cucharada", "cucharadita", "vaso", "litro", "kilo", "hora", "horas"],
+];
+
 /** Each month with its short forms. */
 export const months: readonly (readonly string[])[] = [
   ["enero", "ene"],

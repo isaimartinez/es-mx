@@ -18,12 +18,14 @@ type Marker = { start: number; end: number; found: string };
 const OPENING = "(?<=(?:^|[.!?…:\\n¡])[\\s*_•\\-–—\\p{Extended_Pictographic}\\uFE0F]*)";
 const NOT_A_QUESTION = "(?![^.!?…\\n]*\\?)";
 const AFTER_PLEASE = "(?<=(?<![\\p{L}])por favor,?\\s+)";
-// "Pase lo que pase" is not an order, and neither is "pase de abordar".
-const NOT_AN_IDIOM = "(?!\\s+(?:lo que|quien|cuando|como|donde|de)(?![\\p{L}]))";
+// "Pase lo que pase" is not an order, and neither are "pase de abordar" and "haga frío o calor".
+const NOT_AN_IDIOM = "(?!\\s+(?:lo que|quien|cuando|como|donde|de|frío|calor)(?![\\p{L}]))";
 
 const informal = [
-  // "Hablar de tú" talks about the register. As "yours", it would be "de ti".
-  wholeWords(`(?<!(?<![\\p{L}])de\\s+)tú|${anyOf(informalWords.filter((word) => word !== "tú"))}`),
+  // "Hablar de tú" talks about the register. As "yours", it would be "de ti". And "haz de His" is a part of the heart.
+  wholeWords(
+    `(?<!(?<![\\p{L}])de\\s+)tú|haz(?!\\s+de(?!\\p{L}))|${anyOf(informalWords.filter((word) => word !== "tú"))}`,
+  ),
   wholeWords(`${OPENING}${anyOf(informalOpenings)}${NOT_A_QUESTION}`),
   wholeWords(`${AFTER_PLEASE}${anyOf(informalRequests)}`),
 ];
