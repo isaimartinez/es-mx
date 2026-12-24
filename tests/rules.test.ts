@@ -1,0 +1,388 @@
+// What each rule points at, and the false positives that it must not have. All the data is fictional.
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import type { CheckOptions, RuleId } from "../src/check/engine.ts";
+import { findingsOf, foundBy } from "./helpers.ts";
+
+type Table = readonly (readonly [text: string, ...found: string[]])[];
+
+const points = (rule: RuleId, table: Table, options?: CheckOptions) => {
+  for (const [text, ...found] of table) {
+    test(`${text} -> ${found.length === 0 ? "nothing" : found.join(", ")}`, () => {
+      assert.deepEqual(foundBy(rule, text, options), found);
+    });
+  }
+};
+
+describe("register-tu-in-usted", () => {
+  points("register-tu-in-usted", [
+    ["Su cita quedó lista, te esperamos el jueves.", "te"],
+    ["¿Puedes confirmar su asistencia?", "Puedes"],
+    ["Señora Ortega, puede rastrearlo con tu número de guía.", "tu"],
+    ["Recuerda traer su identificación.", "Recuerda"],
+    ["👋 Recuerda que su cita es el jueves.", "Recuerda"],
+    ["Por favor, confirma su asistencia.", "confirma"],
+    ["Avísame si necesita otra hora.", "Avísame"],
+    ["No olvides su receta.", "olvides"],
+    // False positives
+    ["¿Gusta un té mientras espera?"],
+    ["El área de TI ya revisó su cuenta."],
+    ["¿Confirma su asistencia?"],
+    ["¿Recuerda su número de folio?"],
+    ["Recuerda su número de folio?"],
+    ["La doctora recuerda que usted ya vino."],
+    ["Sus citas, dudas y consultas las ve la doctora."],
+    ["¿Prefiere que le hable de tú?"],
+    ["Estas son sus opciones."],
+    ["Ustedes pueden pasar juntos."],
+  ]);
+});
+
+describe("register-usted-in-tu", () => {
+  points("register-usted-in-tu", [
+    ["Hola, Lucía. Avíseme si necesitas más tiempo.", "Avíseme"],
+    ["Te aparto el lugar, ¿me lo confirma usted?", "usted"],
+    ["Traiga tu receta.", "Traiga"],
+    ["Por favor confirme tu asistencia.", "confirme"],
+    ["Si tienes dudas, no dude en escribir.", "no dude"],
+    ["Te atiende Ud. mismo.", "Ud."],
+    // False positives
+    ["Hablé con Ana y su cita es el lunes."],
+    ["¿Ustedes vienen el sábado?"],
+    ["Dile que no se preocupe y que venga el lunes."],
+    ["Te aviso para que pase tu mamá."],
+    ["Pase lo que pase, te aviso."],
+    ["¿Quieres que te hable de usted?"],
+    ["Escríbannos cuando quieran."],
+  ]);
+});
+
+describe("register-mixed", () => {
+  points("register-mixed", [
+    ["Su pedido ya salió. Puedes rastrearlo con tu número de guía.", "Puedes", "tu"],
+    ["Ya quedó lista tu cotización. Si tiene dudas, escríbame.", "escríbame"],
+    ["Hola, señora Ortega. Ya quedó lista su cita. Te esperamos.", "Te"],
+    ["Hola, Lucía Ortega. Su cita es el jueves, ¿puedes venir?", "puedes"],
+    // "Su" is somebody else's as soon as there is somebody else.
+    ["Hablé con Ana y su cita es el lunes. ¿Puedes llevarla?"],
+    ["Llegó Ana. Su cita es a las 10, ¿puedes pasarla?"],
+    ["Tu cita es el jueves. Avísame si necesitas cambiarla."],
+    ["Usted tiene cita el jueves. Escríbame si necesita cambiarla."],
+  ]);
+
+  test("says how the reply started", () => {
+    const [finding] = findingsOf("register-mixed", "Su pedido ya salió. Puedes rastrearlo.");
+    assert.match(finding?.message ?? "", /empieza con «Su» y luego dice «Puedes»/);
+  });
+
+  test("stays quiet when the register is fixed, and the other two when it is not", () => {
+    const text = "Usted tiene cita. ¿Puedes venir?";
+    assert.deepEqual(foundBy("register-mixed", text, { register: "usted" }), []);
+    assert.deepEqual(foundBy("register-tu-in-usted", text, { register: "auto" }), []);
+    assert.deepEqual(foundBy("register-usted-in-tu", text, { register: "auto" }), []);
+  });
+});
+
+describe("spain-vosotros", () => {
+  points("spain-vosotros", [
+    ["Os confirmo la cita.", "Os"],
+    ["¿Podéis venir el jueves con vuestro hijo?", "Podéis", "vuestro"],
+    ["Avisadnos si venís.", "Avisadnos", "venís"],
+    // False positives
+    ["Su cita es el dieciséis de marzo."],
+    ["La app funciona en iOS y el sistema es un OS propio."],
+    ["Traiga su ID y mucha sed."],
+    ["Tiene seis años."],
+  ]);
+});
+
+describe("spain-vale", () => {
+  points("spain-vale", [
+    ["Vale, queda agendado.", "Vale"],
+    ["Nos vemos el lunes, ¿vale?", "vale"],
+    ["Nos vemos el lunes, vale?", "vale"],
+    ["¡Vale! Lo esperamos.", "Vale"],
+    ["Listo. Vale 👍", "Vale"],
+    ["Vale, gracias.", "Vale"],
+    ["Vale perfecto.", "Vale"],
+    ["Sí, vale.", "vale"],
+    // False positives
+    ["Traiga su vale de despensa."],
+    ["Vale de despensa: no se acepta."],
+    ["La consulta vale $600."],
+    ["Vale $600 la consulta."],
+    ["¿Cuánto vale?"],
+    ["No vale la pena, ¿vale la pena esperar?"],
+    ["Aceptamos tarjeta, vale, efectivo."],
+    ["Este es su vale."],
+  ]);
+});
+
+describe("spain-coger", () => {
+  points("spain-coger", [
+    ["Puede coger el autobús en la esquina.", "coger"],
+    ["Coja su turno en recepción.", "Coja"],
+    ["Está cogiendo citas.", "cogiendo"],
+    ["Voy a coger el teléfono.", "coger"],
+    // False positives
+    ["Recoja su receta en recepción."],
+    ["Puede recoger, escoger o acoger."],
+    ["La mesa coja ya se arregló."],
+    ["Su perrita está coja."],
+  ]);
+
+  test("is only a warning with the phone", () => {
+    const severity = (text: string) => findingsOf("spain-coger", text).map((finding) => finding.severity);
+    assert.deepEqual(severity("Nadie pudo coger el teléfono."), ["warning"]);
+    assert.deepEqual(severity("No cogió la llamada."), ["warning"]);
+    assert.deepEqual(severity("Coja el autobús y luego coja el teléfono."), ["error", "warning"]);
+  });
+});
+
+describe("spain-vocabulary", () => {
+  points("spain-vocabulary", [
+    ["Puede aparcar en la entrada.", "aparcar"],
+    ["Abra el enlace en su ordenador.", "ordenador"],
+    ["Le llamo a su móvil.", "móvil"],
+    ["Vaya a por su receta y su DNI.", "Vaya a por", "DNI"],
+    // False positives
+    ["Puede estacionarse en la entrada."],
+    ["Tenemos una unidad móvil de rayos X."],
+    ["Use la aplicación móvil."],
+    ["Traiga su licencia de conducir."],
+    ["Puede dejar su coche en la entrada."],
+    ["Vea el video."],
+  ]);
+
+  test("says what people say in Mexico", () => {
+    assert.match(findingsOf("spain-vocabulary", "Su ordenador.")[0]?.message ?? "", /«computadora»/);
+  });
+});
+
+describe("rioplatense-voseo", () => {
+  points("rioplatense-voseo", [
+    ["¿Podés venir el jueves?", "Podés"],
+    ["Si tenés dudas, escribinos.", "tenés", "escribinos"],
+    ["¿Me mandás las fotos cuando podás?", "mandás", "podás"],
+    ["Vos sos el paciente.", "Vos", "sos"],
+    // False positives
+    ["Después del examen le avisamos."],
+    ["Además, estás a tiempo y verás al doctor."],
+    ["Ya pedí y recibí su expediente."],
+    ["En una emergencia mande un SOS."],
+  ]);
+});
+
+describe("rioplatense-vocabulary", () => {
+  points("rioplatense-vocabulary", [
+    ["Che, ya quedó su cita.", "Che"],
+    ["Nos vemos después del laburo.", "laburo"],
+    // False positives
+    ["Pase con su turno a la ventanilla 3."],
+    ["Su anillo es de plata."],
+    ["Un libro sobre el Che, muy bueno."],
+    ["La calle Che Guevara."],
+  ]);
+});
+
+describe("english-sentence", () => {
+  points("english-sentence", [
+    ["Your appointment is confirmed for Thursday.", "Your appointment is confirmed for Thursday."],
+    ["Claro. Please arrive ten minutes early.", "Please arrive ten minutes early."],
+    ["Listo.\n\n- We’ll call you tomorrow\n- Gracias", "- We’ll call you tomorrow"],
+    ["The store opens at 9.", "The store opens at 9."],
+    // False positives
+    ["Escríbanos por WhatsApp."],
+    ["Su estudio es en el área de Check Up."],
+    ["Estamos junto a The Home Depot."],
+    ["¿Has venido antes? He visto que no."],
+    ["Ten a la mano tu receta."],
+  ]);
+});
+
+describe("english-word", () => {
+  points("english-word", [
+    ["Su appointment es el jueves.", "appointment"],
+    ["Haga login para ver sus resultados.", "login"],
+    ["Le mando un update de su payment.", "update", "payment"],
+    // The whole sentence is already an error.
+    ["Your appointment is confirmed for Thursday."],
+    // False positives
+    ["Inicie sesión para ver sus resultados."],
+    ["Puede pagar por internet."],
+    ["Dé clic en el link y agende online su check up."],
+  ]);
+});
+
+describe("date-month-first", () => {
+  points("date-month-first", [
+    ["Su cita es el 03/25/2027.", "03/25/2027"],
+    ["Vence el 12/31/2026.", "12/31/2026"],
+    ["Vence el 12-31-2026.", "12-31-2026"],
+    ["Nos vemos el 3/25.", "3/25"],
+    // False positives
+    ["Su cita es el 25/03/2027."],
+    ["Vence el 31 de diciembre de 2026."],
+    ["Obtuvo 10/20 en la prueba."],
+    ["Es el folio 2027-03-25."],
+    ["Atendemos 24/7."],
+    ["Su visión es 20/20."],
+  ]);
+});
+
+describe("date-ambiguous", () => {
+  points("date-ambiguous", [
+    ["Su cita es el 03/04/2027.", "03/04/2027"],
+    ["Nos vemos el 5/6.", "5/6"],
+    ["Del 5/6 al 7/6.", "5/6", "7/6"],
+    // False positives
+    ["Su cita es el 3 de abril de 2027."],
+    ["Nos vemos el 15/6."],
+    ["Tome 1/2 tableta cada 8 horas."],
+    ["Su cita es el 05/05/2027."],
+  ]);
+});
+
+describe("money-usd", () => {
+  points("money-usd", [
+    ["La consulta cuesta USD 600.", "USD 600"],
+    ["Son 600 dólares.", "600 dólares"],
+    ["Son $1,600.50 USD.", "$1,600.50 USD"],
+    ["Cuesta US$40.", "US$40"],
+    ["Son quinientos dólares.", "quinientos dólares"],
+    // False positives
+    ["La consulta cuesta $600."],
+    ["Son 600 pesos."],
+    ["Son 600 pesos MXN."],
+  ]);
+
+  test("stays quiet if the message or the facts talk about dollars", () => {
+    const text = "Son 600 dólares.";
+    assert.deepEqual(foundBy("money-usd", text, { input: "¿cuánto es en dolares?" }), []);
+    assert.deepEqual(foundBy("money-usd", text, { facts: { price: 600, currency: "USD" } }), []);
+    assert.deepEqual(foundBy("money-usd", text, { input: "¿cuánto es?" }), ["600 dólares"]);
+  });
+});
+
+describe("number-format", () => {
+  points("number-format", [
+    ["El total es $1.250,50.", "1.250,50"],
+    ["Son 12.500,00 pesos.", "12.500,00"],
+    // False positives
+    ["El total es $1,250.50."],
+    ["Pesa 2.5 kg."],
+    ["Son 2.500 pesos."],
+    ["Los folios son 1.250, 1.251 y 1.252."],
+  ]);
+
+  test("says how to write it", () => {
+    assert.match(findingsOf("number-format", "Son 12.500,00 pesos.")[0]?.message ?? "", /«12,500\.00»/);
+  });
+});
+
+const facts = { openings: ["2027-03-11T10:00", "2027-03-11T16:30"] };
+
+describe("ungrounded-number", () => {
+  points(
+    "ungrounded-number",
+    [
+      ["Le ofrezco el jueves a las 11:15.", "11:15"],
+      ["La consulta cuesta $850.", "850"],
+      ["Hay lugar a las 10:00 de la noche.", "10:00"],
+      ["Hay lugar a las 4:30 am.", "4:30"],
+      ["Hay lugar a las 5 de la tarde.", "5"],
+      ["Llame al 55 0000 0000.", "55 0000 0000"],
+      // The same hour, written in other ways
+      ["Le ofrezco el jueves a las 10:00."],
+      ["Le ofrezco el jueves a las 4:30 de la tarde."],
+      ["¿A las 16:30, a las 4 y media o a las 10 a.m.?"],
+      ["Tenemos a las 10 o a las 4:30 p. m."],
+      ["Le ofrezco el jueves 11 de marzo de 2027 a las 16:30 hrs."],
+      // Not figures that the reply claims
+      ["1. Llegue temprano\n2. Traiga su receta"],
+      ["Atendemos 24/7. Tome vitamina B12 y su prueba de COVID-19."],
+      ["Escriba a [número 5] o a https://example.com/7."],
+    ],
+    { facts },
+  );
+
+  test("reads what the person wrote, in digits or in words", () => {
+    const given = (input: string, text: string) => foundBy("ungrounded-number", text, { input });
+    assert.deepEqual(given("¿puede a las cuatro y media?", "Sí, a las 4:30 de la tarde."), []);
+    assert.deepEqual(given("somos tres", "Mesa para 3."), []);
+    assert.deepEqual(given("como a las 9", "Queda a las 9:00 am."), []);
+    assert.deepEqual(given("de 4 a 6", "Queda a las 6:00 de la tarde."), []);
+    assert.deepEqual(given("traigo 1392 pesos", "Son $1,392.00."), []);
+    assert.deepEqual(given("mi cel es 5500000000", "Le marco al +52 55 0000 0000."), []);
+    assert.deepEqual(given("a las 9", "Queda a las 10."), ["10"]);
+  });
+
+  test("reads numbers in the facts", () => {
+    assert.deepEqual(foundBy("ungrounded-number", "Cuesta $1,250.50 y dura 30 min.", { facts: [1250.5, 30] }), []);
+  });
+});
+
+describe("ungrounded-date", () => {
+  points(
+    "ungrounded-date",
+    [
+      ["También hay lugar el viernes.", "viernes"],
+      ["Su cita es el 12 de abril.", "12 de abril"],
+      ["Es el viernes 11 de marzo.", "viernes 11 de marzo"],
+      ["Es el 11 de marzo de 2028.", "11 de marzo de 2028"],
+      ["Es el 12/03/2027.", "12/03/2027"],
+      ["Es el jueves 18.", "jueves 18"],
+      // The same day, written in other ways
+      ["Hay lugar el jueves."],
+      ["Es el jueves 11 de marzo de 2027."],
+      ["Es el 11/03/2027."],
+      ["Es el jueves 11 a las 10:00."],
+      ["Los jueves a las 10:00."],
+      ["¿Qué día le acomoda?"],
+      ["Vive en Santo Domingo."],
+    ],
+    { facts },
+  );
+
+  test("reads what the person wrote, without accents and in ranges", () => {
+    const given = (input: string, text: string) => foundBy("ungrounded-date", text, { input });
+    assert.deepEqual(given("puedo el miercoles", "Queda el miércoles."), []);
+    assert.deepEqual(given("abren de lunes a viernes?", "Sí, el miércoles abrimos."), []);
+    assert.deepEqual(given("abren de lunes a viernes?", "El sábado también."), ["sábado"]);
+    assert.deepEqual(given("el 1ro de mayo", "Queda el 1 de mayo."), []);
+  });
+});
+
+describe("ungrounded-name", () => {
+  points(
+    "ungrounded-name",
+    [
+      ["Lo atiende la doctora Ibarra.", "Ibarra"],
+      ["Lo atiende la Dra. Ibarra.", "Ibarra"],
+      ["Estamos en la colonia Las Flores.", "Las Flores"],
+      ["Hola, Lucía.", "Lucía"],
+      // False positives
+      ["Lo atiende la doctora."],
+      ["¡Buenas tardes! Con gusto."],
+      ["Escríbanos por WhatsApp o en Google Maps."],
+      ["Traiga su CURP y su carnet del IMSS."],
+      ["Hola, ¿Qué día puede?\n- Consulta\n- Estudio"],
+      ["Estamos en la Ciudad de México."],
+    ],
+    { facts },
+  );
+
+  test("knows the names that were given, in any case", () => {
+    const given = { input: "soy lucia ortega", facts: { doctor: "Ibarra" } };
+    assert.deepEqual(foundBy("ungrounded-name", "Hola, Lucía Ortega. Lo ve el doctor Ibarra.", given), []);
+    assert.deepEqual(foundBy("ungrounded-name", "Lo ve el doctor Mario Ibarra.", given), ["Mario Ibarra"]);
+  });
+});
+
+test("the ungrounded rules do nothing without facts or input", () => {
+  const text = "Lo atiende la doctora Ibarra el viernes a las 11:15 por $850.";
+  for (const rule of ["ungrounded-number", "ungrounded-date", "ungrounded-name"] as const) {
+    assert.deepEqual(foundBy(rule, text, {}), []);
+    assert.equal(foundBy(rule, text, { facts: {} }).length > 0, true, rule);
+  }
+});
