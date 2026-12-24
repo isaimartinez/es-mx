@@ -133,6 +133,7 @@ The owner pointed at a validator that already exists in a private codebase, to r
 - **`problem` and `error` in each attempt.** Without them, an attempt with no findings and `ok: false` explains nothing.
 - **Messages with the role `system`.** It is where the app says who the model works for. They go before the instructions of the layer, all together, wherever they were in the conversation.
 - **`currency` is `"MXN"` or `"USD"`.** With `"USD"`, `money-usd` stays quiet. `understand` does not look at it.
+- **`now` is optional,** next to `facts`. The owner asked for it on 2026-12-24. Without it, the instructions say nothing about today.
 - **`tone` is free text in Spanish,** which completes "El tono es ...". Without it, the instructions say nothing about the tone.
 
 ### How it works
@@ -143,7 +144,7 @@ The owner pointed at a validator that already exists in a private codebase, to r
 - `latencyMs` is the call to the provider, with its own retries. The checks are not in it.
 - The `ungrounded-*` rules compare the reply with the facts and the whole conversation, with what the assistant and the app said too. A figure that the assistant invented before counts as known.
 - In `auto`, the register comes from closed lists: those of `check`, and `informalAsks` and `formalAsks` in `src/data/register.ts`. With signs of both, or of none, it is usted. The reply is then checked in that register, which is stricter than `auto` in `check`.
-- `reply` has no clock. The model does not know what day it is unless the app says so in the facts or in a system message.
+- `reply` has no clock of its own. With `now`, the model is told the day and the hour in the time zone of the layer, and that day counts as known for the `ungrounded-*` rules. The hour does not, or an opening invented for that same hour would pass. Other dates that the model works out, such as the one for "mañana", can still be reported as a warning.
 
 ### Providers
 

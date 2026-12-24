@@ -246,6 +246,23 @@ test("the options of the layer and the facts reach the instructions", async () =
   }
 });
 
+test("now reaches the instructions in the time zone of the layer, and today counts as known", async () => {
+  const now = new Date("2027-03-10T06:30Z");
+  // In Mexico City it is already Wednesday, half past midnight. In Tijuana it is still Tuesday.
+  const text = "Hoy es martes 9 de marzo. Le ofrezco a las 22:30.";
+  const { provider, requests } = fake(text);
+  const { findings } = await layerWith(provider, { timezone: "America/Tijuana" }).reply(asked, { now });
+  assert.match(requests[0]?.system ?? "", /Hoy es martes 9 de marzo de 2027 y son las 10:30 de la noche\./);
+  // The hour of now is not an opening.
+  assert.deepEqual(
+    findings.map(({ rule, span }) => [rule, text.slice(span.start, span.end)]),
+    [["ungrounded-number", "22:30"]],
+  );
+  const mexico = fake(good);
+  await layerWith(mexico.provider).reply(asked, { now });
+  assert.match(mexico.requests[0]?.system ?? "", /Hoy es miércoles 10 de marzo de 2027 y son las 12:30 de la noche\./);
+});
+
 test("the system messages of the app go first, in the instructions, and count as known", async () => {
   const system: Message = { role: "system", content: "Atiendes el consultorio de la doctora Ficticia." };
   const { provider, requests } = fake("La atiende la doctora Ficticia.");
@@ -290,6 +307,7 @@ test("what is called wrong rejects, and no model is called", async () => {
   const layer = layerWith(provider);
   await assert.rejects(layer.reply([]), /last message has to be from the user/);
   await assert.rejects(layer.reply([...asked, { role: "assistant", content: "Claro." }]), /from the user/);
+  await assert.rejects(layer.reply(asked, { now: new Date("nope") }), RangeError);
   assert.equal(requests.length, 0);
 });
 

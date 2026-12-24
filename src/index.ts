@@ -41,7 +41,14 @@ export type Layer = {
   check: (text: string, context?: Pick<CheckOptions, "facts" | "input">) => Finding[];
   understand: (text: string, context: Pick<UnderstandOptions, "now">) => Understood;
   /** Rejects only when it is called wrong. If the model fails, it gives the safe text and `ok: false`. */
-  reply: (messages: readonly Message[], context?: { facts?: Facts }) => Promise<Reply>;
+  reply: (
+    messages: readonly Message[],
+    context?: {
+      facts?: Facts;
+      /** Without it, the model is not told what day it is. */
+      now?: Date;
+    },
+  ) => Promise<Reply>;
 };
 
 const REGISTERS: readonly Register[] = ["usted", "tu", "auto"];
@@ -65,9 +72,9 @@ export function createLayer({
   return {
     check: (text, context) => check(text, { ...context, register, currency }),
     understand: (text, { now }) => understand(text, { now, timezone }),
-    reply: async (messages, { facts } = {}) => {
+    reply: async (messages, { facts, now } = {}) => {
       if (!provider) throw new TypeError("reply needs a provider: createLayer({ provider })");
-      return reply(messages, { provider, maxAttempts, register, tone, timezone, currency, facts });
+      return reply(messages, { provider, maxAttempts, register, tone, timezone, currency, now, facts });
     },
   };
 }

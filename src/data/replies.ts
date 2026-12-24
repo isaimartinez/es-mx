@@ -1,5 +1,7 @@
 // What `reply` tells the model, and the text that the person gets when no attempt was good.
 
+import { type SpokenDate, sayDate, sayTime } from "./questions.ts";
+
 /** The instructions. What goes between «» is an example, and the rest are orders for the model. */
 export const instructions = {
   language: "Responde siempre en español de México.",
@@ -12,6 +14,11 @@ export const instructions = {
     "Para varias personas usa «ustedes», nunca «vosotros». No uses expresiones de España, como «vale» o «coger», ni voseo, como «podés». No uses palabras en inglés si hay una común en español.",
   dates: "Escribe las fechas con el día primero y el mes con letra: «25 de marzo de 2027».",
   timezone: (timezone: string) => `Las fechas y las horas son hora local de ${timezone}.`,
+  /** "Hoy es martes 9 de marzo de 2027 y son las 10 de la mañana." */
+  now: (date: SpokenDate, minute: number) => {
+    const time = sayTime(minute);
+    return `Hoy es ${sayDate(date)} y ${time.startsWith("la ") ? "es" : "son"} ${time}.`;
+  },
   currency: {
     MXN: "Los precios son en pesos mexicanos, con coma para los miles y punto para los decimales: «$1,250.50».",
     USD: "Los precios son en dólares, con coma para los miles y punto para los decimales: «USD 1,250.50».",

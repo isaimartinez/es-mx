@@ -12,7 +12,7 @@ const dayAndMonth = ({ day, month, year }: SpokenDate) =>
   `${day} de ${months[month - 1]}${year === undefined ? "" : ` de ${year}`}`;
 
 /** "jueves 11 de marzo" */
-const sayDate = (date: SpokenDate) => `${weekdays[date.weekday]} ${dayAndMonth(date)}`;
+export const sayDate = (date: SpokenDate) => `${weekdays[date.weekday]} ${dayAndMonth(date)}`;
 
 /** "las 5:30 de la tarde". `minute` counts from midnight, and 24:00 is the end of the day. */
 export function sayTime(minute: number): string {

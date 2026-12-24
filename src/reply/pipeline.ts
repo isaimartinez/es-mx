@@ -3,6 +3,7 @@ import type { Facts } from "../check/grounding.ts";
 import { registerOf } from "../check/register.ts";
 import { repair, safeText } from "../data/replies.ts";
 import type { Generated, GenerateRequest, Message, Provider, Tokens } from "../providers/types.ts";
+import { clockIn, localTime } from "../understand/calendar.ts";
 import { buildInstructions } from "./instructions.ts";
 
 export type Attempt = {
@@ -38,6 +39,7 @@ export type ReplyOptions = {
   tone?: string | undefined;
   timezone: string;
   currency: Currency;
+  now?: Date | undefined;
   facts?: Facts;
 };
 
@@ -69,19 +71,22 @@ function repairRequest({ system, messages }: GenerateRequest, { text, findings, 
 /** Generates, checks, repairs what has errors, and falls back to a safe text. */
 export async function reply(
   conversation: readonly Message[],
-  { provider, maxAttempts, register: wanted, facts, ...options }: ReplyOptions,
+  { provider, maxAttempts, register: wanted, now, facts, ...options }: ReplyOptions,
 ): Promise<Reply> {
   const messages = conversation.flatMap(({ role, content }) => (role === "system" ? [] : [{ role, content }]));
   const last = messages.at(-1);
   if (last?.role !== "user") throw new TypeError("The last message has to be from the user");
 
   const register = wanted === "auto" ? (registerOf(last.content) ?? "usted") : wanted;
+  const clock = now && clockIn(options.timezone)(now);
   const fromApp = conversation.filter(({ role }) => role === "system").map(({ content }) => content);
   const request: GenerateRequest = {
-    system: [...fromApp, buildInstructions({ ...options, register, facts })].join("\n\n"),
+    system: [...fromApp, buildInstructions({ ...options, register, now: clock, facts })].join("\n\n"),
     messages,
   };
-  const input = conversation.map(({ content }) => content).join("\n");
+  // Today is known, so the reply can name it. The hour is not, or an opening invented for this hour would pass.
+  const today = clock ? [localTime(clock.today).slice(0, 10)] : [];
+  const input = [...conversation.map(({ content }) => content), ...today].join("\n");
 
   const attempt = async (sent: GenerateRequest): Promise<Attempt> => {
     const start = performance.now();

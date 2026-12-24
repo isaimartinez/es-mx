@@ -71,10 +71,10 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 ### What phase 3 left
 
-- `createLayer({ provider, tone, currency, maxAttempts }).reply(messages, { facts })` works, with the providers `es-mx/providers/anthropic` and `es-mx/providers/openai-compatible`.
+- `createLayer({ provider, tone, currency, maxAttempts }).reply(messages, { facts, now })` works, with the providers `es-mx/providers/anthropic` and `es-mx/providers/openai-compatible`.
 - **No real model has run yet.** Both providers were tested with a mocked transport only. Whether the layer improves the replies is not known until phase 4.
 - The built package was installed in an empty folder, without Anthropic's SDK, with 1.0.0 and with 1.25.0, on Node 20 and 24. Without the SDK, only `es-mx/providers/anthropic` fails to import.
-- The pipeline, the instructions, the providers and the register of `auto` were broken on purpose in 88 ways, and each one made a test fail. The words of `informalAsks` and `formalAsks` were not removed one by one.
+- The pipeline, the instructions, the providers and the register of `auto` were broken on purpose in 95 ways, and each one made a test fail. The words of `informalAsks` and `formalAsks` were not removed one by one.
 - For phase 4: `attempts` has the findings, latency and tokens of each call, so the rules that saved a reply can be read from it. An attempt with `problem: "error"` is a failed call, not a bad reply, and should be counted apart. The instructions ask for Spanish always, so the cases about translation or the language of the reply can get worse with the layer.
 
 **For the owner to judge, as a native speaker,** all in `src/data/`:
@@ -84,7 +84,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - **The safe text:** "Una disculpa: por el momento no es posible responder a este mensaje." It says neither tú nor usted, and it does not promise that someone will write back.
 - **`informalAsks` and `formalAsks`** in `register.ts`, which decide the register in `auto`.
 
-**For the owner to confirm:** [decision 10](decisions.md#10-what-reply-does-where-the-plan-did-not-say), above all that a provider that fails gives the safe text instead of rejecting. Also, whether `reply` should take an optional `now`, so that the model knows what day it is.
+**For the owner to confirm:** [decision 10](decisions.md#10-what-reply-does-where-the-plan-did-not-say), above all that a provider that fails gives the safe text instead of rejecting.
 
 ### Details that are easy to lose
 

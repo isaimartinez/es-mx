@@ -59,8 +59,11 @@ const layer = createLayer({
 });
 const { text, ok, attempts } = await layer.reply([{ role: "user", content: "¿tiene algo pa'l jueves?" }], {
   facts: { openings: ["2027-03-11T10:00"] },
+  now: new Date(),
 });
 ```
+
+Without `now`, the model is not told what day it is.
 
 For Claude, install `@anthropic-ai/sdk` and use `anthropic({ model: "claude-haiku-5-5" })` from `es-mx/providers/anthropic`. It reads `ANTHROPIC_API_KEY`.
 
