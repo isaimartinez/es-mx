@@ -1,6 +1,6 @@
 # es-mx
 
-A Mexican Spanish layer on top of any language model. `es-mx` is a working name.
+A Mexican Spanish layer on top of any language model.
 
 **Status: planning.** There is no code to install yet. The plan is in [`docs/STATUS.md`](docs/STATUS.md).
 
