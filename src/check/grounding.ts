@@ -2,7 +2,7 @@ import { hourWords, months, numberWords, weekdays } from "../data/dates.ts";
 import { knownNames, shortTitles } from "../data/names.ts";
 import type { Match, Rule } from "./engine.ts";
 import { europeanNumbers, europeanToMexican, mentionsDollars, shortDate } from "./formats.ts";
-import { anyOf, compose, wholeWords } from "./text.ts";
+import { anyOf, compose, fold, wholeWords } from "./text.ts";
 
 /** What the app knows, as plain data. The names of the keys count too, such as `{ jueves: ["10:00"] }`. */
 export type Facts = string | number | boolean | null | undefined | readonly Facts[] | { readonly [key: string]: Facts };
@@ -22,16 +22,6 @@ export type Known = {
   words: Set<string>;
   dollars: boolean;
 };
-
-/**
- * Lower case and without accents, in the same positions. The rules about language never use this:
- * it is only to see that the "miercoles" someone typed is the "miércoles" of the reply.
- */
-const fold = (text: string) =>
-  text.replace(/\p{L}/gu, (letter) => {
-    const plain = letter.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-    return plain.length === letter.length ? plain : letter;
-  });
 
 // Ported from Sinred, evals/check.ts at 596dd7d (MIT, same owner): the "1." that starts a line
 // counts the items of a list. It is not a figure the reply claims.

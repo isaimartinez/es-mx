@@ -3,7 +3,7 @@
 /** A character that is not a letter, a digit or a space, so no pattern can match across it. */
 const BLANK = "\uFFFC";
 
-const blank = (text: string) => text.replace(/[^\n]/g, BLANK);
+export const blank = (text: string) => text.replace(/[^\n]/g, BLANK);
 
 // Each kind of quote closes with its own mark, and never across an empty line, so that a mark
 // left open cannot hide the rest of the reply. The single ones need a space around them,
@@ -16,6 +16,11 @@ const QUOTES = [
   /(?<![\p{L}\p{N}])'(?=\S)(?:(?!\n\s*\n)[^'])+(?<=\S)'(?![\p{L}\p{N}])/gu,
 ];
 
+const ADDRESS = /(?:https?:\/\/|www\.)[^\s)]+|(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
+
+/** Links and email addresses, whose digits mean nothing. */
+export const hideAddresses = (text: string) => text.replace(ADDRESS, blank);
+
 const WRAPPED = /^\s*(?:"[^"]*"|“[^“”]*”|«[^«»]*»)\s*$/;
 
 /** What is not the reply speaking: quoted text, addresses, and gaps such as "[tu nombre]". */
@@ -24,8 +29,7 @@ export function hideForeignText(text: string): string {
   let result = WRAPPED.test(text) ? text.replace(/["“”«»]/g, BLANK) : text;
   for (const quote of QUOTES) result = result.replace(quote, blank);
   return (
-    result
-      .replace(/(?:https?:\/\/|www\.)[^\s)]+|(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi, blank)
+    hideAddresses(result)
       // Ported from Sinred, evals/check.ts at 596dd7d (MIT, same owner): a gap is for the person to
       // fill in. The text of a link, "[texto](https://...)", is read by everyone, so it stays.
       .replace(/\[[^\]\n]*\](?!\()/g, blank)
@@ -45,6 +49,16 @@ export function compose(original: string): { text: string; positionOf: (index: n
   positions.push(original.length);
   return { text, positionOf: (index) => positions[index] ?? original.length };
 }
+
+/**
+ * Lower case and without accents, in the same positions. The rules about language never use this:
+ * it is only to see that the "miercoles" someone typed is the "miércoles" of the reply.
+ */
+export const fold = (text: string) =>
+  text.replace(/\p{L}/gu, (letter) => {
+    const plain = letter.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    return plain.length === letter.length ? plain : letter;
+  });
 
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
