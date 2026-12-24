@@ -1,7 +1,7 @@
 // What each rule points at, and the false positives that it must not have. All the data is fictional.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import type { CheckOptions, RuleId } from "../src/check/engine.ts";
+import { type CheckOptions, check, type RuleId } from "../src/check/engine.ts";
 import { findingsOf, foundBy } from "./helpers.ts";
 
 type Table = readonly (readonly [text: string, ...found: string[]])[];
@@ -38,6 +38,39 @@ describe("register-tu-in-usted", () => {
     ["El estudio revisa el haz de His."],
     ["Ustedes pueden pasar juntos."],
   ]);
+});
+
+describe("register-tu-in-usted, with orders that can also be statements", () => {
+  points("register-tu-in-usted", [
+    ["Revisa su correo.", "Revisa"],
+    ["Listo. Llega 10 minutos antes de su cita.", "Llega"],
+    ["Indicaciones:\n- Trae su INE\n- Confirma su asistencia", "Trae", "Confirma"],
+    // False positives
+    ["Revise su correo."],
+    ["¿Confirma su asistencia?"],
+    ["Confirma su asistencia?"],
+    ["La doctora revisa su expediente."],
+    ["Toma de muestras: de 7 a 9."],
+    ["Consulta general: $600."],
+    ["Abre a las 9."],
+  ]);
+
+  test("is only a warning, and says the form of usted", () => {
+    const [finding] = findingsOf("register-tu-in-usted", "Revisa su correo.");
+    assert.equal(finding?.severity, "warning");
+    assert.match(finding?.message ?? "", /«revise»/);
+  });
+
+  test("is still an error after por favor", () => {
+    const severities = findingsOf("register-tu-in-usted", "Por favor, revisa su correo.").map((f) => f.severity);
+    assert.deepEqual(severities, ["error"]);
+  });
+
+  test("says nothing in the other registers", () => {
+    for (const register of ["tu", "auto"] as const) {
+      assert.deepEqual(check("Revisa su correo.", { register }), [], register);
+    }
+  });
 });
 
 describe("register-usted-in-tu", () => {
