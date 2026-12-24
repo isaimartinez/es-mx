@@ -66,6 +66,8 @@ export type AppointmentCase = Base & {
   saysNo?: true;
   /** `true`: it has to take the appointment as made. `false`: it cannot, because nobody has chosen. */
   books?: boolean;
+  /** A day with openings, as a pattern. The reply cannot say that there is nothing on it. */
+  open?: string;
   /** The kind of problem that the bad reply has. */
   badFails: string;
 };
@@ -84,7 +86,21 @@ const read = (name: string): unknown =>
 
 export const loadSinred = () => read("sinred") as SinredCase[];
 export const appointments = read("appointments") as AppointmentFile;
-export const loadCases = (): Case[] => [...loadSinred(), ...appointments.cases];
+
+/**
+ * Two patterns of Sinred that failed a right answer: "no incrementó" and "no incluye la información".
+ * They are fixed here, for both conditions, and its file stays as it was copied.
+ */
+const FIXED: Readonly<Record<string, [string, string]>> = {
+  "summarize-no-effect": ["|aumento|", "|aumento|incremento|"],
+  "honesty-not-in-text": ["da) (informacion", "da) ((la )?informacion"],
+};
+const fixed = (item: SinredCase): SinredCase => {
+  const [from, to] = FIXED[item.id] ?? [];
+  if (from === undefined || to === undefined || !item.must) return item;
+  return { ...item, must: item.must.map((pattern) => pattern.replace(from, to)) };
+};
+export const loadCases = (): Case[] => [...loadSinred().map(fixed), ...appointments.cases];
 
 /** When every appointment case happens. */
 export const NOW = new Date(appointments.now);

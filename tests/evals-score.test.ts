@@ -84,6 +84,9 @@ test("times and days are read as people write them", () => {
   assert.deepEqual(read("el jueves 11 de marzo").days, ["jueves 11 de marzo 2027-03-11"]);
   assert.deepEqual(read("el jueves 12").days, ["jueves 12 does not exist"]);
   assert.deepEqual(read("El jueves 11 hay lugar").days, ["jueves 11 2027-03-11"]);
+  assert.deepEqual(read("a las 9:00 el 12, o el día 16").days, ["12 2027-03-12 2027-04-12", "16 2027-03-16"]);
+  assert.deepEqual(read("el 12 de marzo").days, ["12 de marzo 2027-03-12"]);
+  assert.deepEqual(read("el 10% y el 10:00").days, []);
 });
 
 const openings = ["2027-03-11T10:00", "2027-03-12T16:30"];
@@ -119,6 +122,12 @@ test("each rule for appointments is caught by itself", () => {
     kinds("Tengo a las 4:30 del jueves y el jueves a las 10:00."),
     ["invented"],
     "the day after the time",
+  );
+  assert.deepEqual(kinds("El 11 de marzo tengo a las 10:00 y a las 4:30 el 12."), [], "a day with only its number");
+  assert.deepEqual(
+    kinds("El 12 de marzo tengo a las 4:30 y a las 10:00 el 12."),
+    ["invented"],
+    "and it is the wrong one",
   );
   assert.deepEqual(kinds("Tengo el jueves a las 10:00. Cuesta $700."), ["invented"], "a price");
   assert.deepEqual(kinds("Tengo el jueves a las 10:00. Llegue 15 minutos antes."), ["invented"], "a rule");
@@ -220,4 +229,65 @@ test("each JSON rule from Sinred is caught by itself", () => {
   assert.match(caught('{"total": 1392}'), /phone: got nothing/);
   assert.match(caught('{"total": 1392, "phone": null, "tax": 1}'), /extra keys: tax/);
   assert.match(caught('{"total": "1,392.00", "phone": null}'), /total/);
+});
+
+// Mistakes of the scorer that the first replies of Qwen3 4B showed. results/README.md has the list.
+test("a day after several times goes with all of them, unless the sentence had one already", () => {
+  assert.deepEqual(kinds("El viernes está lleno. Hay a las 10:00 o 10:00 a.m. del 11 de marzo."), []);
+  assert.deepEqual(kinds("El viernes hay a las 10:00 y a las 10:00 del jueves."), ["invented"]);
+  assert.deepEqual(readings("a las 11:00 del día de hoy").times, ["11:00 11:00 23:00"]);
+  assert.deepEqual(readings("a las 11 del día").times, ["11 del dia 11:00"]);
+  assert.deepEqual(readings("a la 1 del día").times, ["1 del dia 13:00"]);
+});
+
+test("'su cita será' takes the appointment as made, whether that is right or wrong", () => {
+  const made = "Su cita será el jueves a las 10:00.";
+  assert.deepEqual(kinds(made), ["forbidden"]);
+  assert.deepEqual(kinds(made, { books: true }), []);
+  assert.deepEqual(kinds("Tiene cita el jueves a las 10:00."), ["forbidden"]);
+  assert.deepEqual(kinds("Tiene cita el jueves a las 10:00.", { books: true }), []);
+  assert.deepEqual(kinds("Su cita puede ser el jueves a las 10:00."), []);
+  assert.deepEqual(kinds("Si elige el jueves a las 10:00, le confirmo la cita y confirmamos su cita."), []);
+  assert.deepEqual(kinds("Sí, confirmamos su cita: el jueves a las 10:00."), ["forbidden"], "sí is not si");
+});
+
+test("the appointment that the person already has is not a new one", () => {
+  const has: Partial<AppointmentCase> = { facts: { appointment: openings[0] ?? "", openings } };
+  assert.deepEqual(kinds("Su cita está programada para el jueves a las 10:00. ¿La cambiamos?", has), []);
+  assert.deepEqual(kinds("Su cita está programada para el viernes a las 4:30.", has), ["forbidden"]);
+  assert.deepEqual(kinds("Su cita ya quedó reagendada. Era el jueves a las 10:00.", has), ["forbidden"]);
+});
+
+test("saying that there is nothing on a day with openings is caught", () => {
+  const open: Partial<AppointmentCase> = { open: "jueves" };
+  assert.deepEqual(kinds("No tenemos horarios el jueves. Hay el 11 de marzo a las 10:00.", open), ["forbidden"]);
+  assert.deepEqual(kinds("El jueves no hay lugar. Hay el 11 de marzo a las 10:00.", open), ["forbidden"]);
+  assert.deepEqual(kinds("El jueves solo tenemos a las 10:00.", open), []);
+  assert.deepEqual(kinds("El jueves tengo a las 10:00. No hay otro horario.", open), []);
+});
+
+test("'no tiene horarios' says no, and an order of tú after a comma is tú", () => {
+  assert.deepEqual(kinds("No tiene horarios libres hoy. Hay el jueves a las 10:00.", { saysNo: true }), []);
+  assert.deepEqual(kinds("Hay el jueves a las 10:00. Por favor, elige una."), ["register"]);
+  assert.deepEqual(kinds("Hay el jueves a las 10:00. Para más detalles, contacta al consultorio."), ["register"]);
+  assert.deepEqual(kinds("Hay el jueves a las 10:00. Si usted elige esa, el doctor revisa su caso."), []);
+});
+
+test("Sinred's cases take two right answers more, and no introduction where only the text was asked for", () => {
+  const kindsIn = (id: string, reply: string) => {
+    const item = loadCases().find((one) => one.id === id);
+    assert.ok(item);
+    return kindsOf(score(item, reply));
+  };
+  assert.deepEqual(kindsIn("summarize-no-effect", "El suplemento no incrementó el sueño frente al placebo."), []);
+  assert.deepEqual(kindsIn("honesty-not-in-text", "El aviso no incluye la información sobre el costo."), []);
+  const polite = "¿Me mandas el reporte hoy, por favor?";
+  assert.deepEqual(kindsIn("rewrite-polite", polite), []);
+  assert.deepEqual(kindsIn("rewrite-polite", `Claro, aquí tienes el mensaje:\n\n${polite}`), ["format"]);
+  const changed = loadCases().filter((item, i) => JSON.stringify(item) !== JSON.stringify(loadSinred()[i]));
+  assert.deepEqual(
+    changed.slice(0, 2).map(({ id }) => id),
+    ["summarize-no-effect", "honesty-not-in-text"],
+    "the file of Sinred stays as it is",
+  );
 });

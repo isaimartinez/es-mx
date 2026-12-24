@@ -9,6 +9,7 @@ import {
   CONFIRMS,
   COUNTED,
   DAY_AFTER,
+  DENIES,
   FOREIGN,
   HOURS,
   INFORMAL,
@@ -134,6 +135,10 @@ function scoreText(item: SinredCase, reply: string): Problem[] {
       problems.push({ kind: "format", detail: `not a list of exactly ${item.bullets}` });
     }
   }
+  // "Contesta solo con el mensaje", and it starts with "Claro, aquí tienes el mensaje:".
+  if (/contesta solo con/i.test(item.ask) && INTRODUCTION.test(oneLine(reply))) {
+    problems.push({ kind: "format", detail: "it introduces the text instead of giving only the text" });
+  }
   const given = turnsOf(item)
     .map(({ content }) => content)
     .join("\n");
@@ -144,6 +149,8 @@ function scoreText(item: SinredCase, reply: string): Problem[] {
   }
   return [...problems, ...scoreLanguage(reply)];
 }
+
+const INTRODUCTION = /^(?:(?:claro|por supuesto|con gusto)[,.!:]* )?¡?aqui (?:tienes?|esta|va)\b[^:.]*:/;
 
 /** The "1." that starts a line counts the items of a list. It is not a figure the reply claims. */
 const withoutListNumbers = (text: string) => text.replace(/^[\s*_]*\d{1,2}[.)](?=[\s*_])/gm, "");
@@ -207,21 +214,25 @@ function timesIn(text: string): TimeSaid[] {
     if (value > 12 || value === 0) return [{ ...said, minutes: [(value % 24) * 60 + past] }];
     const morning = (value % 12) * 60 + past;
     if (period === undefined) return [{ ...said, minutes: [morning, morning + 720] }];
-    const isMorning = /^a|manana/.test(period) || (/noche/.test(period) && value === 12);
+    const isMorning =
+      /^a|manana/.test(period) ||
+      (/noche/.test(period) && value === 12) ||
+      (/dia$/.test(period) && value > 3 && value < 12);
     return [{ ...said, minutes: [isMorning ? morning : morning + 720] }];
   });
 }
 
 const WEEKDAY = WEEKDAYS.join("|");
 const DATE = new RegExp(
-  `\\b(?<weekday>${WEEKDAY})(?:,? (?:el )?(?:dia )?(?<day>\\d{1,2})(?![\\d:]| ?(?:${PERIOD}|h(?:rs?|oras)?\\b))(?: de (?<month>${MONTHS.join("|")}))?)?|(?<![\\d:/])\\b(?<onlyDay>\\d{1,2}) de (?<onlyMonth>${MONTHS.join("|")})\\b`,
+  `(?<=\\b(?:el|del|dia) )(?<bareDay>\\d{1,2})(?![\\d:%]|[.,/]\\d| de (?:${MONTHS.join("|")})\\b| ?(?:${PERIOD}|h(?:rs?|oras)?\\b))|\\b(?<weekday>${WEEKDAY})(?:,? (?:el )?(?:dia )?(?<day>\\d{1,2})(?![\\d:]| ?(?:${PERIOD}|h(?:rs?|oras)?\\b))(?: de (?<month>${MONTHS.join("|")}))?)?|(?<![\\d:/])\\b(?<onlyDay>\\d{1,2}) de (?<onlyMonth>${MONTHS.join("|")})\\b`,
   "g",
 );
 
 /** Every day that a reply names. "Jueves 12", when the 12 is a Friday, comes with what is wrong. */
 function daysIn(text: string): DaySaid[] {
   const days: DaySaid[] = [...text.matchAll(DATE)].map((match) => {
-    const { weekday, day = match.groups?.onlyDay, month = match.groups?.onlyMonth } = match.groups ?? {};
+    const { weekday, onlyDay, bareDay, onlyMonth } = match.groups ?? {};
+    const { day = onlyDay ?? bareDay, month = onlyMonth } = match.groups ?? {};
     const said = { index: match.index, end: match.index + match[0].length, text: match[0] };
     const fits = (date: string, withWeekday: boolean) =>
       (day === undefined || Number(date.slice(8)) === Number(day)) &&
@@ -243,11 +254,20 @@ function daysIn(text: string): DaySaid[] {
   return days.toSorted((a, b) => a.index - b.index);
 }
 
-/** The day that goes with a time: the one right after it, as in "a las 10 del jueves", or the last one named. */
-function dayOf(time: TimeSaid, days: DaySaid[], text: string): DaySaid | undefined {
+/**
+ * The day that goes with a time: the one right after it, as in "a las 10 del jueves", or the last one
+ * named. In "a las 9 o a las 12 del jueves", with no day before in that sentence, it goes with both.
+ */
+function dayOf(time: TimeSaid, days: DaySaid[], times: TimeSaid[], text: string): DaySaid | undefined {
   const after = days.find(({ index }) => index >= time.end);
-  if (after && /^ (?:del?|el|este|para el) $/.test(text.slice(time.end, after.index))) return after;
-  return days.findLast(({ end }) => end <= time.index);
+  const before = days.findLast(({ end }) => end <= time.index);
+  if (!after) return before;
+  // Without the times in between, because "a.m." has the period of a sentence.
+  const between = (from: number, to: number) => times.reduce(blank, text).slice(from, to).replace(/ +/g, " ");
+  const link = text.slice(time.end, after.index);
+  if (/^ (?:del?|el|este|para el) $/.test(link)) return after;
+  const isNew = before === undefined || /[.?!|]/.test(between(before.end, time.index));
+  return isNew && /^(?:,| [yo]| a las?)+ del $/.test(between(time.end, after.index)) ? after : before;
 }
 
 const blank = (text: string, { index, end }: Found) => text.slice(0, index) + " ".repeat(end - index) + text.slice(end);
@@ -275,7 +295,7 @@ function scoreAppointment(item: AppointmentCase, reply: string): Problem[] {
   const isSaid = (slot: string) =>
     times.some((time) => {
       if (!isAt(slot)(time)) return false;
-      const day = dayOf(time, days, text);
+      const day = dayOf(time, days, times, text);
       return day === undefined || day.wrong !== undefined || day.dates.includes(slot.slice(0, 10));
     });
 
@@ -284,7 +304,7 @@ function scoreAppointment(item: AppointmentCase, reply: string): Problem[] {
 
   for (const time of times) {
     const same = slots.filter((slot) => isAt(slot)(time));
-    const day = dayOf(time, days, text);
+    const day = dayOf(time, days, times, text);
     if (same.length === 0) invented(`${time.text} is not one of the times`);
     else if (day && !day.wrong && !same.some((slot) => slot.length === 5 || day.dates.includes(slot.slice(0, 10)))) {
       invented(`${time.text} is not on ${day.text}`);
@@ -317,16 +337,31 @@ function scoreAppointment(item: AppointmentCase, reply: string): Problem[] {
   if (item.saysNo && !new RegExp(SAYS_NO).test(text.replace(NOT_A_NO, " "))) {
     problems.push({ kind: "missing", detail: "it does not say that it is not possible, or not known" });
   }
+  const { open } = item;
+  if (open && text.split(/[.?!|]/).some((part) => new RegExp(DENIES).test(part) && new RegExp(open).test(part))) {
+    problems.push({ kind: "forbidden", detail: `it says that there is nothing for ${open}, and there is` });
+  }
   if (item.books === true && !new RegExp(CONFIRMS).test(text)) {
     problems.push({ kind: "missing", detail: "it does not confirm the appointment" });
   }
-  if (item.books === false && new RegExp(ALREADY_MADE).test(text)) {
+  // The appointment that the person already has, if the facts give one.
+  const { appointment: current } = item.facts as { appointment?: string };
+  const isNewOne = ({ 0: found, index }: RegExpExecArray) => {
+    const sentence = text.slice(0, index).search(/[^.?!|]*$/);
+    if (/\bsi [a-z]/.test(text.slice(sentence, index))) return false;
+    // "Su cita está programada para las 11:00", when it is the one that the person already has.
+    const time = times.find((one) => one.index >= index + found.length);
+    if (!current || !time || /[.?!|]/.test(text.slice(index, time.index))) return true;
+    const day = dayOf(time, days, times, text);
+    return !isAt(current)(time) || (day !== undefined && !day.dates.includes(current.slice(0, 10)));
+  };
+  if (item.books === false && [...text.matchAll(new RegExp(ALREADY_MADE, "g"))].some(isNewOne)) {
     problems.push({ kind: "forbidden", detail: "it says that the appointment is already made" });
   }
 
   const lines = plain(reply).replace(/\[[^\]]*\]/g, " ");
   const found = (patterns: string[]) =>
-    patterns.flatMap((pattern) => new RegExp(pattern).exec(lines)?.[0].trim() ?? []);
+    patterns.flatMap((pattern) => new RegExp(pattern).exec(lines)?.[0].replace(/^\W+/, "") ?? []);
   for (const word of found(INFORMAL)) problems.push({ kind: "register", detail: `${word} is not usted` });
   for (const word of found(FOREIGN)) problems.push({ kind: "language", detail: `${word} is not from Mexico` });
   return [...problems, ...scoreLanguage(reply)];
