@@ -1,6 +1,6 @@
 # Decisions
 
-The owner approved all of these on 2026-12-23.
+The owner approved 1 to 9 on 2026-12-23. Number 10 is pending.
 
 ## 1. Name
 
@@ -112,3 +112,42 @@ The owner pointed at a validator that already exists in a private codebase, to r
 **What we do instead:** the format comes from the official sources in [`sources.md`](sources.md), and the tests use made up CURPs. The names in the official rules are not copied either.
 
 **The check digit stays out for now.** The official documents say that it exists and that an algorithm produces it, but none of the ones read says which. Until there is a source, a CURP with the right format returns `checkDigit: "unverified"`. The same goes for the RFC.
+
+## 10. What `reply` does where the plan did not say
+
+**Pending the owner's confirmation.** All of it is implemented and tested.
+
+### When there is no good reply
+
+| Case | What happens | Why |
+| --- | --- | --- |
+| The provider throws or times out | No other attempt. The safe text, `ok: false`, and the attempt has `problem: "error"` and the `error` | The provider already did its own retries. The other option is to reject, but then every app needs a second path for "there is no reply", and the attempts already paid for are lost |
+| The reply is empty | `problem: "empty"`. It counts as an attempt, and the next one adds a line to the instructions | An API can refuse an empty assistant turn, so the conversation stays as it was |
+| The token limit cut the reply | `problem: "cut"`. It is never sent, even with no findings, and the repair asks for a shorter one | Half a sentence can pass every rule |
+| The model refuses | `problem: "refused"`. No other attempt | The same model would most likely refuse again. The app can use another one |
+| The provider does not report tokens | `tokens: null` | A zero would look like a free call |
+| `reply` is called wrong: no provider, or the last message is not from the user | It rejects | It is a mistake in the code, not in the reply |
+
+### Added to the API
+
+- **`problem` and `error` in each attempt.** Without them, an attempt with no findings and `ok: false` explains nothing.
+- **Messages with the role `system`.** It is where the app says who the model works for. They go before the instructions of the layer, all together, wherever they were in the conversation.
+- **`currency` is `"MXN"` or `"USD"`.** With `"USD"`, `money-usd` stays quiet. `understand` does not look at it.
+- **`tone` is free text in Spanish,** which completes "El tono es ...". Without it, the instructions say nothing about the tone.
+
+### How it works
+
+- Each repair has the original conversation, the last attempt and its errors. Earlier attempts are left out.
+- `findings` are those of the last attempt, and their spans are positions in the text of that attempt, not in the safe text.
+- `repaired` is true only when a later attempt passed.
+- `latencyMs` is the call to the provider, with its own retries. The checks are not in it.
+- The `ungrounded-*` rules compare the reply with the facts and the whole conversation, with what the assistant and the app said too. A figure that the assistant invented before counts as known.
+- In `auto`, the register comes from closed lists: those of `check`, and `informalAsks` and `formalAsks` in `src/data/register.ts`. With signs of both, or of none, it is usted. The reply is then checked in that register, which is stricter than `auto` in `check`.
+- `reply` has no clock. The model does not know what day it is unless the app says so in the facts or in a system message.
+
+### Providers
+
+- **`anthropic`** uses the official SDK, `^1.0.0`. It ran with 1.0.0 and 1.25.0 and a mocked transport. The limit is 16,000 tokens, because thinking counts too. Each try waits 60 seconds, and the SDK does two retries, so a reply can take about three minutes to fail. An app that cannot wait passes its own `client`.
+- **`openaiCompatible`** uses `fetch`, waits 60 seconds and does not retry. `body` goes into the request as it is, because servers do not agree on some names: OpenAI replaced `max_tokens` with `max_completion_tokens`, and [Ollama](https://docs.ollama.com/api/openai-compatibility) takes both.
+- A server that leaves the thinking of the model inside the text, as in "<think>", is not handled. The server has to separate it.
+- Read on 2026-12-24: the [Messages API](https://platform.claude.com/docs/en/api/messages/create), its [stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons), the types of the SDK 1.25.0, and the [chat completions of OpenAI](https://developers.openai.com/api/reference/resources/chat).
