@@ -8,6 +8,8 @@ import { spainRules } from "./spain.ts";
 import { compose, hideForeignText } from "./text.ts";
 
 export type Register = "usted" | "tu" | "auto";
+/** What the prices are in. With "USD", an amount in dollars is not a mistake. */
+export type Currency = "MXN" | "USD";
 export type Severity = "error" | "warning";
 export type RuleId = keyof typeof messages;
 
@@ -24,6 +26,7 @@ export type Finding = {
 
 export type CheckOptions = {
   register?: Register;
+  currency?: Currency;
   /** What the app knows. Dates and times are read as local time. */
   facts?: Facts;
   /** What the person wrote. */
@@ -34,6 +37,7 @@ export type CheckOptions = {
 export type Context = {
   text: string;
   register: Register;
+  currency: Currency;
   /** Only when there were facts or input to compare with. */
   known?: Known;
 };
@@ -61,9 +65,12 @@ export const rules: readonly Rule[] = [
 ];
 
 /** Text in, findings out, in the order of the text. Pure. */
-export function check(original: string, { register = "auto", facts, input }: CheckOptions = {}): Finding[] {
+export function check(
+  original: string,
+  { register = "auto", currency = "MXN", facts, input }: CheckOptions = {},
+): Finding[] {
   const { text, positionOf } = compose(original);
-  const context: Context = { text: hideForeignText(text), register };
+  const context: Context = { text: hideForeignText(text), register, currency };
   if (facts !== undefined || input !== undefined) context.known = readKnown(facts, input);
 
   return rules

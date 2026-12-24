@@ -1,16 +1,18 @@
 import {
   beforeFormalSu,
   doubtfulOpenings,
+  formalAsks,
   formalOpenings,
   formalOrders,
   formalRequests,
   formalWords,
+  informalAsks,
   informalOpenings,
   informalRequests,
   informalWords,
 } from "../data/register.ts";
 import type { Match, Rule } from "./engine.ts";
-import { anyOf, findAll, wholeWords } from "./text.ts";
+import { anyOf, compose, findAll, hideForeignText, wholeWords } from "./text.ts";
 
 type Marker = { start: number; end: number; found: string };
 
@@ -69,6 +71,18 @@ function openingSu(text: string): Marker[] {
     }
   }
   return [];
+}
+
+// "Una disculpa" is a noun, and people say it with usted too.
+const informalAsk = wholeWords(`(?<!(?<!\\p{L})una\\s+)${anyOf(informalAsks)}`);
+const formalAsk = wholeWords(anyOf(formalAsks));
+
+/** How a person talks to whoever answers, or nothing if there is no sign of it, or signs of both. */
+export function registerOf(message: string): "usted" | "tu" | undefined {
+  const text = hideForeignText(compose(message).text);
+  const tu = find(text, [...informal, informalAsk]).length > 0;
+  const usted = find(text, [...formal, formalAsk]).length > 0;
+  return tu === usted ? undefined : tu ? "tu" : "usted";
 }
 
 export const registerRules: readonly Rule[] = [

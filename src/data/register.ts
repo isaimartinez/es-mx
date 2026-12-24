@@ -88,3 +88,22 @@ export const beforeFormalSu = new Set([
   ...["ya", "quedó", "lista", "agendada", "agendado", "confirmada", "confirmado", "confirmo", "confirmamos", "le"],
   ...["recibimos", "recibí", "registramos", "tenemos", "tengo", "esperar", "escribir", "que"],
 ]);
+
+/**
+ * How people ask for something. They are only looked for in what the person writes, to follow their
+ * register, so the forms that many type without an accent are here too. "Avisame" is one of them.
+ */
+export const informalAsks = [
+  ...["oye", "disculpa", "perdona"],
+  ...["me ayudas", "me agendas", "me das", "me pasas", "me apartas", "me mandas", "me explicas", "me recomiendas"],
+  ...["me confirmas", "me avisas", "me cobras", "me cambias", "me cancelas", "me marcas", "me llamas", "me regalas"],
+  ...["dame", "agéndame", "apártame", "cámbiame", "cancélame", "recuérdame", "explícame", "ayudame", "agendame"],
+  ...["apartame", "cambiame", "cancelame", "recuerdame", "explicame", "avisame", "confirmame", "mandame", "pasame"],
+];
+export const formalAsks = [
+  ...["oiga", "disculpe", "perdone"],
+  ...["me puede", "me podría", "me podria", "me ayuda", "me agenda", "me da", "me pasa", "me aparta", "me manda"],
+  ...["me explica", "me recomienda", "me confirma", "me avisa", "me cobra", "me cambia", "me cancela", "me regala"],
+  ...["deme", "démelo", "agéndeme", "apárteme", "cámbieme", "cancéleme", "recuérdeme", "explíqueme", "ayudeme"],
+  ...["agendeme", "aparteme", "cambieme", "canceleme", "digame", "aviseme", "confirmeme", "mandeme"],
+];
