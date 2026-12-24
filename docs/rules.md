@@ -1,13 +1,14 @@
 # Rules
 
-The first list, approved by the owner on 2026-12-23. All the examples are fictional. Nothing here is implemented yet.
+The first list, approved by the owner on 2026-12-23. All the examples are fictional. The code is in `src/check/`, the word lists in `src/data/`, and `tests/docs.test.ts` runs every example of these tables.
 
 **Severity.** An `error` triggers a repair. A `warning` is reported and changes nothing.
 
 **What they all share**
 
 - Accents count. "Té" is not "te".
-- Text inside quotation marks is skipped, because it may be what someone else said.
+- Text inside quotation marks is skipped, because it may be what someone else said. Quotes around the whole reply are not a quotation: models add them often, so that text is checked.
+- Web and email addresses are skipped, and so are gaps such as "[tu nombre]".
 - Each finding has the rule, the severity, the exact position in the text and a message in Spanish.
 
 ## Register
@@ -21,6 +22,15 @@ The first list, approved by the owner on 2026-12-23. All the examples are fictio
 - "Su" and "le" alone never fail in the informal register, because they can refer to someone else.
 - "Ustedes" is the plural of both registers in Mexico.
 - Verbs come from a closed list, not from their endings. "Citas" and "tienes" end like many other words.
+- **In `auto`, a "su" counts as formal only at the start,** as in "Hola, señora Ortega. Su cita es el jueves". Once the reply talks about somebody else, as in "Hablé con Ana y su cita es el lunes", it can be theirs.
+- `register-mixed` reports everything that is not in the register the reply started with.
+- Some orders count only where they cannot be anything else. "Recuerda" and "traiga" count at the start of a sentence, and "confirma" after "por favor".
+
+**Not caught:**
+
+- "Revisa su correo" and "Llega diez minutos antes de su cita", in the formal register. The verb can be an order in the informal one or a statement about someone.
+- "Si tiene dudas" in the informal register, for the same reason.
+- "Tu" written for "tú", or the other way around. Both are informal, so the register is right.
 
 ## Forms from Spain
 
@@ -34,6 +44,9 @@ The first list, approved by the owner on 2026-12-23. All the examples are fictio
 - "Coger el teléfono" is a `warning`, not an `error`.
 - "Conducir" is not in the list, because of "licencia de conducir".
 - "Coche" passes. It is also used in Mexico, and Sinred accepts it.
+- "Vale" is an error only as an answer: at the start of a sentence, in "¿vale?" or in "sí, vale". "Nos vemos el lunes, vale." is not caught, because "efectivo, tarjeta, vale." looks the same.
+- "Venís", "decís" and "salís" are the same word for "vosotros" and for "vos". They are reported here, as `spain-vosotros`.
+- "Coja" passes after a word such as "mesa" or "está", where it means lame. "Cojo" is not in the list, for the same reason.
 
 ## Forms from the Río de la Plata
 
@@ -43,6 +56,8 @@ The first list, approved by the owner on 2026-12-23. All the examples are fictio
 | `rioplatense-vocabulary` | warning | "Che, ya quedó su cita." <br> "Nos vemos después del laburo." | "Pase con su turno a la ventanilla 3." <br> "Su anillo es de plata." |
 
 - Verbs also come from a closed list, because "además", "después" and "estás" end the same way.
+- "Pedí", "recibí", "elegí" and "escribí" are not in the list. They are also what I did.
+- "Avisame", without its accent, is reported as voseo. It can also be "avísame" with a typo.
 
 ## English left over
 
@@ -50,6 +65,10 @@ The first list, approved by the owner on 2026-12-23. All the examples are fictio
 | --- | --- | --- | --- |
 | `english-sentence` | error | "Your appointment is confirmed for Thursday." <br> "Claro. Please arrive ten minutes early." | "Escríbanos por WhatsApp." <br> "Su estudio es en el área de Check Up." |
 | `english-word` | warning | "Su appointment es el jueves." <br> "Haga login para ver sus resultados." | "Inicie sesión para ver sus resultados." <br> "Puede pagar por internet." |
+
+- A sentence is in English if it has at least two common English words, and more of them than Spanish ones. "Thursday works." is not caught, and a title with no quotes, such as The Lord of the Rings, is reported.
+- Words that exist in both languages, such as "no", "me" and "has", count for neither.
+- "Link", "online", "clic" and "check up" pass.
 
 ## Dates and money
 
@@ -61,7 +80,10 @@ The first list, approved by the owner on 2026-12-23. All the examples are fictio
 | `number-format` | error | "El total es $1.250,50." <br> "Son 12.500,00 pesos." | "El total es $1,250.50." <br> "Pesa 2.5 kg." |
 
 - `money-usd` stays quiet if the dollars were in the message or in the facts.
-- "Son 2.500 pesos" is not caught. It could be a decimal, and a rule cannot tell.
+- "Son 2.500 pesos" is not caught. It could be a decimal, and a rule cannot tell. "$600,50" and "$1.250.500" are not caught either.
+- Without a year, "5/6" is a date only after a word such as "el" or "jueves". "Tome 1/2 tableta" and "120/80" pass.
+- "05/05/2027" passes. It is the same day in both orders.
+- "Marzo 25, 2027", with the month in words, is not caught.
 
 ## Facts nobody gave
 
@@ -72,6 +94,21 @@ These compare the reply with `facts` and with the conversation. They are a hint,
 | `ungrounded-number` | warning | "Le ofrezco el jueves a las 11:15." <br> "La consulta cuesta $850." | "Le ofrezco el jueves a las 10:00." <br> "Le ofrezco el jueves a las 4:30 de la tarde." |
 | `ungrounded-date` | warning | "También hay lugar el viernes." <br> "Su cita es el 12 de abril." | "Hay lugar el jueves." <br> "¿Qué día le acomoda?" |
 | `ungrounded-name` | warning | "Lo atiende la doctora Ibarra." <br> "Estamos en la colonia Las Flores." | "Lo atiende la doctora." <br> "¡Buenas tardes! Con gusto." |
+
+- **They do nothing if there are no facts and no message to compare with.**
+- "4:30" matches 4:30 and 16:30. "4:30 de la tarde" matches only 16:30.
+- Accents and capitals do not matter here, only here: people type "miercoles" and "soy lucia".
+- An hour or a number in words is read in the message, but not checked in the reply. "A las once" is not caught.
+- Dates and times are read as local time, as they are written.
+
+**They do report some correct replies.** On 420 replies saved by Sinred they gave most of the findings, and these are the usual causes:
+
+- **What the reply knows from somewhere else:** "llegue 15 minutos antes", or a public name such as Banxico.
+- **What it worked out:** the message says "mañana" and the reply says "viernes". There is no `now` here to check it.
+- **Titles with capitals:** "La Consulta General cuesta $600."
+- **A message in English:** "Friday" is not read as "viernes".
+
+A name that starts a sentence is not caught, because every sentence starts with a capital.
 
 ## What no rule here detects
 

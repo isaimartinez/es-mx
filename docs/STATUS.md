@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phase 0 is done and approved. Next is phase 1, in its own session. There is no code.
+**Now:** phase 1 is done and waiting for the owner's review. Phase 2 starts after that, in its own session.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -20,11 +20,26 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 | Phase | Work | Done when |
 | --- | --- | --- |
 | **0. Plan**, done | These documents | The owner approves them |
-| **1. `check`** | The rules engine, the approved rules, the command line (`npx es-mx check "texto"` and `--file`) | Every rule has tests that pass and tests that fail, and the known false positives are tested |
+| **1. `check`**, waiting for review | The rules engine, the approved rules, the command line (`npx es-mx check "texto"` and `--file`) | Every rule has tests that pass and tests that fail, and the known false positives are tested |
 | **2. `understand`** | Times, rest days, money and IDs, each with `confidence` and, if ambiguous, `clarify` | Table tests with a fixed `now`, and every official rule has its source |
 | **3. `reply`** | The instructions, two providers, and generate, check, repair, fall back | Tests with a fake provider that fails on purpose and then gets it right. Attempts, latency and tokens are recorded |
 | **4. Measure** | Sinred's 43 Spanish cases and 15 to 20 new ones, with and without the layer, on Qwen3 4B and Claude Haiku 5.5 | Real results in `results/` for both, and a summary that says so if the layer does not help |
 | **5. Publish** | README, a simulated conversation in `examples/`, CI with a badge, `docs/agent-log.md`, and the package ready | Anyone can install it and run the example by following the README. `npm publish` waits for the owner's yes |
+
+### What phase 1 left
+
+- `createLayer({ register }).check(text, { facts, input })` works, and so does `npx es-mx check`. The other options of the target API come with their phases.
+- The command line has `--register`, because the default, `auto`, only sees a mix. It has no way to give facts, so the `ungrounded-*` rules run only from code.
+- Its exit code is 0 with no errors, 1 with at least one, and 2 if it could not run.
+- The linter is Biome. TypeScript runs the tests from source, so developing needs Node 24, and the built package was run on Node 20.
+- Each rule was turned off, and made to match always, to see its tests fail. The same was done with 33 of the exceptions.
+- On the 420 replies in Spanish that Sinred saved, not counting the ones in JSON, no finding with severity `error` was a false positive. Those replies are not about appointments, so phase 4 still has to measure it.
+
+**For the owner, as a native speaker:**
+
+- **Orders such as "Revisa su correo".** Should they be an error at the start of a sentence? Today they pass. See the register section of [`rules.md`](rules.md).
+- **The word lists in `src/data/`,** above all `spain.ts` and `rioplatense.ts`. "Vídeo" with an accent, "parking" and "DNI" were added to the first one.
+- **The messages in `src/data/messages.ts`.**
 
 ### Details that are easy to lose
 
