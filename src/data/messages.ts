@@ -5,7 +5,10 @@ type Message = (found: string, hint?: string) => string;
 const instead = (hint?: string) => (hint === undefined ? "" : ` En México se dice «${hint}».`);
 
 export const messages = {
-  "register-tu-in-usted": (found) => `«${found}» es de tú, y la respuesta debe hablar de usted.`,
+  "register-tu-in-usted": (found, hint) =>
+    hint === undefined
+      ? `«${found}» es de tú, y la respuesta debe hablar de usted.`
+      : `«${found}» parece una orden de tú. De usted se dice «${hint}».`,
   "register-usted-in-tu": (found) => `«${found}» es de usted, y la respuesta debe hablar de tú.`,
   "register-mixed": (found, hint) => `La respuesta mezcla tú y usted: empieza con «${hint}» y luego dice «${found}».`,
   "spain-vosotros": (found) => `«${found}» es de vosotros. En México se habla de ustedes.`,

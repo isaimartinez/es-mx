@@ -25,11 +25,12 @@ The first list, approved by the owner on 2026-12-23. All the examples are fictio
 - **In `auto`, a "su" counts as formal only at the start,** as in "Hola, señora Ortega. Su cita es el jueves". Once the reply talks about somebody else, as in "Hablé con Ana y su cita es el lunes", it can be theirs.
 - `register-mixed` reports everything that is not in the register the reply started with.
 - Some orders count only where they cannot be anything else. "Recuerda" and "traiga" count at the start of a sentence, and "confirma" after "por favor".
+- **"Revisa su correo" is a `warning`, not an `error`,** in the formal register. The right order is "Revise su correo", but at the start of a sentence "revisa" can also be a statement: "La doctora recibe sus estudios. Revisa su expediente y le llama". The same goes for a closed list of verbs, such as "confirma", "llega" and "trae". A question such as "¿Confirma su asistencia?" passes. Decided by the owner on 2026-12-23.
 
 **Not caught:**
 
-- "Revisa su correo" and "Llega diez minutos antes de su cita", in the formal register. The verb can be an order in the informal one or a statement about someone.
-- "Si tiene dudas" in the informal register, for the same reason.
+- "Revisa su correo" in `auto`. It is only looked for when the register is `usted`.
+- "Si tiene dudas" in the informal register. It can be about someone else.
 - "Tu" written for "tú", or the other way around. Both are informal, so the register is right.
 
 ## Forms from Spain

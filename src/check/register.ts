@@ -1,5 +1,6 @@
 import {
   beforeFormalSu,
+  doubtfulOpenings,
   formalOpenings,
   formalOrders,
   formalRequests,
@@ -8,7 +9,7 @@ import {
   informalRequests,
   informalWords,
 } from "../data/register.ts";
-import type { Rule } from "./engine.ts";
+import type { Match, Rule } from "./engine.ts";
 import { anyOf, findAll, wholeWords } from "./text.ts";
 
 type Marker = { start: number; end: number; found: string };
@@ -30,6 +31,9 @@ const informal = [
   wholeWords(`${AFTER_PLEASE}${anyOf(informalRequests)}`),
 ];
 
+// "Toma de muestras" and "espera de 10 minutos" are nouns.
+const doubtful = wholeWords(`${OPENING}${anyOf(Object.keys(doubtfulOpenings))}(?!\\s+de(?!\\p{L}))${NOT_A_QUESTION}`);
+
 const formal = [
   // The same for "hablar de usted" and "tratar de usted".
   wholeWords(`(?<!(?:habl|trat)\\p{L}*\\s+(?:de tú o\\s+)?de\\s+)${anyOf(formalWords)}`),
@@ -39,6 +43,12 @@ const formal = [
 ];
 
 const find = (text: string, patterns: RegExp[]): Marker[] => patterns.flatMap((pattern) => findAll(text, pattern));
+
+const findDoubtful = (text: string): Match[] =>
+  findAll(text, doubtful).map(({ start, end, found }) => {
+    const hint = doubtfulOpenings[found.toLowerCase()];
+    return { start, end, severity: "warning", ...(hint === undefined ? {} : { hint }) };
+  });
 
 /**
  * The "su" of "Hola, señora Ortega. Su cita es el jueves". Nobody else has been named yet, so it can
@@ -65,7 +75,7 @@ export const registerRules: readonly Rule[] = [
   {
     id: "register-tu-in-usted",
     severity: "error",
-    find: ({ text, register }) => (register === "usted" ? find(text, informal) : []),
+    find: ({ text, register }) => (register === "usted" ? [...find(text, informal), ...findDoubtful(text)] : []),
   },
   {
     id: "register-usted-in-tu",

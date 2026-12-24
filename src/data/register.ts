@@ -56,6 +56,20 @@ export const formalOpenings = [
   ...["verifique", "consulte", "proporcione", "marque", "abra", "guarde"],
 ];
 
+/**
+ * At the start of a sentence these are nearly always an order of tú, but they can also be a statement:
+ * "La doctora recibe sus estudios. Revisa su expediente y le llama". That is why they are only a
+ * warning. Each one has its form of usted. Nouns such as "consulta", "marca" and "firma" are left out,
+ * and so is "abre", as in "Abre a las 9".
+ */
+export const doubtfulOpenings: Readonly<Record<string, string>> = {
+  ...{ revisa: "revise", confirma: "confirme", llega: "llegue", trae: "traiga", envía: "envíe", manda: "mande" },
+  ...{ avisa: "avise", llama: "llame", escribe: "escriba", responde: "responda", indica: "indique" },
+  ...{ espera: "espere", acude: "acuda", presenta: "presente", pasa: "pase", toma: "tome", paga: "pague" },
+  ...{ ingresa: "ingrese", selecciona: "seleccione", elige: "elija", verifica: "verifique" },
+  ...{ proporciona: "proporcione" },
+};
+
 /** Orders only after "por favor", where "confirma" cannot be a statement. */
 export const informalRequests = [
   ...["confirma", "avisa", "llama", "escribe", "envía", "manda", "indica", "espera", "responde", "revisa", "trae"],
