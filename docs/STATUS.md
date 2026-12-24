@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phase 1 is done and merged, and phase 2 is done and waiting for the owner's review, above all of the readings in [`understand.md`](understand.md). Phase 3 starts after that, in its own session.
+**Now:** phase 1 is done and merged, and phase 2 is done, with its readings approved, and waiting to be merged. Phase 3 starts after that, in its own session.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -54,14 +54,15 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - The postal code has its source now, in [`sources.md`](sources.md). The formulas of the check digits still do not.
 - The parsers, their conditions and their word lists were broken on purpose, one by one, in 125 ways. Each one made a test fail.
 
-**For the owner to judge, as a native speaker:**
+**Approved by the owner on 2026-12-23, as a native speaker,** with the rest of [`understand.md`](understand.md):
 
 - **"El próximo jueves" and "el lunes que viene"** are the nearest one, and it asks if that is in this same week.
 - **"En quince días"** is two weeks, on the same weekday, and it asks.
 - **"La quincena"** is the next 15th or last day of the month, and it is not moved when it falls on a weekend.
 - **"Al rato"** is any time left today, and it asks for the hour.
 - **The hours of each part of the day,** and that "a las 7" without more is in the morning and "a las 6" in the afternoon.
-- **The questions in `src/data/questions.ts`** and the lists in `src/data/times.ts`.
+
+**Still for the owner to judge:** the questions in `src/data/questions.ts` that are not in that table, and the lists in `src/data/times.ts`.
 
 ### Details that are easy to lose
 
