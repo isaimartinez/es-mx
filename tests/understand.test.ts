@@ -120,6 +120,7 @@ describe("the questions", () => {
       "06700",
     ],
     ...["1.500 dólares", "XAXX850230MDFXXX09", "XAXX850230XX1"],
+    ...["a las 7", "mañana a las 7", "el jueves no puedo", "el próximo jueves no puedo", "al rato no puedo"],
   ];
 
   test("are there whenever the confidence is not high, and only then", () => {
@@ -198,7 +199,21 @@ test("openings can be filtered with start and end, as strings", () => {
 
 test("a long message made to be slow is not slow", () => {
   const start = performance.now();
-  for (const piece of ["1 ", "55 ", "mil ", "el jueves ", "de 4 a 6 ", "el ", "a ", "1.500", "XX", "manana, ", "5-"]) {
+  for (const piece of [
+    "1 ",
+    "55 ",
+    "mil ",
+    "el jueves ",
+    "de 4 a 6 ",
+    "el ",
+    "a ",
+    "1.500",
+    "XX",
+    "manana, ",
+    "5-",
+    "el jueves no ",
+    "no puedo ",
+  ]) {
     read(piece.repeat(4000));
   }
   assert.ok(performance.now() - start < 2000, `${performance.now() - start} ms`);

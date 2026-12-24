@@ -37,6 +37,7 @@ import {
   type Stretch,
   weekdayOf,
 } from "./calendar.ts";
+import { findDenied } from "./negation.ts";
 import { nextLongWeekend } from "./rest-days.ts";
 
 export type Confidence = "high" | "medium" | "low";
@@ -661,6 +662,18 @@ function minutesOf({ at, until }: HourPiece, part: PartName | undefined, after: 
   return { from, to, certain };
 }
 
+/**
+ * The same hour in the other half of the day, when nothing says which half it is. Before dawn is not
+ * offered: "a las 5" is never at 5 in the morning unless the person says so.
+ */
+function otherHalf({ at, until }: HourPiece, part: PartName | undefined, { from, to }: Minutes): Minutes | undefined {
+  const isOpen = (clock: Clock) => clock.half === undefined && clock.hour >= 1 && clock.hour <= 12;
+  if (part !== undefined || !isOpen(at) || (until && !isOpen(until))) return undefined;
+  const shift = from < NOON_MINUTE ? NOON_MINUTE : -NOON_MINUTE;
+  const other = { from: from + shift, to: to + shift, certain: false };
+  return other.from >= partHours.madrugada[1] * 60 && other.to <= MIDNIGHT ? other : undefined;
+}
+
 const DAY_BOUND =
   /(?<!\p{L})(?:(?<before>antes\s+del?)|(?<until>hasta)|(?<by>a\s+mas\s+tardar)|(?<after>despues\s+del?)|(?<from>a\s+partir\s+del?)|(?<since>desde))\s+(?:el\s+)?$/u;
 
@@ -671,7 +684,11 @@ function lastOneBefore({ role, confidence, ahead }: DayPiece, day: Day, today: D
   return role === "date" && confidence === "medium" ? dayOf({ ...rest, year: year - 1 }) : undefined;
 }
 
-function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): TimeReading | null {
+/** What a question can call it, if the days say it well. If not, it repeats what the person wrote. */
+type Subject = { days: string[]; details: string[] };
+type GroupReading = { time: TimeReading; hasDay: boolean; subject?: Subject };
+
+function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): GroupReading | null {
   const { today } = now;
   const written = pieces.filter((piece) => piece.kind !== "day" || !piece.borrowed);
   let start = written[0]?.start ?? 0;
@@ -685,7 +702,8 @@ function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): Tim
   if (!day && !hour && !partPieces.some(({ alone }) => alone)) return null;
   if (!day && hour?.weak && partPieces.length === 0) return null;
   if (day && !day.days) {
-    return { start, end, from: null, to: null, confidence: "low", ...(day.question && { clarify: day.question }) };
+    const clarify = day.question && { clarify: day.question };
+    return { time: { start, end, from: null, to: null, confidence: "low", ...clarify }, hasDay: true };
   }
 
   // The part that says the most: "temprano" in "temprano en la mañana".
@@ -701,33 +719,48 @@ function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): Tim
   const passed = window !== undefined && (minutes ? window.from : window.to) <= now.minute;
   const days = day?.days ?? oneDay(saysToday || !passed ? today : today + 1);
   const impliedDay = !day && !saysToday;
-  const details = [
-    ...(hour && minutes
-      ? [
-          hour.until
-            ? say.between(minutes.from, minutes.to)
-            : hour.bound
-              ? say[hour.bound](minutes.from)
-              : say.at(minutes.from),
-        ]
-      : part
-        ? [say.part[part]]
-        : []),
-  ];
-  const ask = (options: readonly Stretch[]) =>
-    questions.wouldItBe(
-      options.map((option) => sayDays(option, today)),
-      details,
+  const sayMinutes = ({ from, to }: Minutes) => {
+    if (hour?.until) return say.between(from, to);
+    return hour?.bound ? say[hour.bound](from) : say.at(from);
+  };
+  const options = day?.options ?? [days];
+  const details = minutes ? [sayMinutes(minutes)] : part ? [say.part[part]] : [];
+  const ask = () => {
+    if (!hour || !minutes) {
+      return questions.wouldItBe(
+        options.map((option) => sayDays(option, today)),
+        details,
+      );
+    }
+    const other = otherHalf(hour, part, minutes);
+    const hours = other ? [minutes, other] : [minutes];
+    // With no day, each hour is the next time that it comes. With one, only what is left of today.
+    const choices = impliedDay
+      ? hours.map((each) => ({ day: each.from > now.minute ? today : today + 1, hours: [each] }))
+      : options.map(({ from }) => ({
+          day: from,
+          hours: hours.filter((each) => from !== today || each.from >= now.minute),
+        }));
+    const [first, second] = choices;
+    const joined = impliedDay && first?.day === second?.day ? [{ day: days.from, hours }] : choices;
+    const left = joined.filter((choice) => choice.hours.length > 0);
+    if (left.length === 0) return questions.hourPassed;
+    return questions.whichHour(
+      left.map((choice) => ({ day: sayDays(oneDay(choice.day), today), hours: choice.hours.map(sayMinutes) })),
     );
-  const reading = (from: string | null, to: string | null, confidence: Confidence, clarify: string): TimeReading => ({
-    start,
-    end,
-    from,
-    to,
-    confidence,
-    ...(confidence !== "high" && { clarify }),
+  };
+  // In "el jueves no puedo en la mañana", nobody said that the morning is the one of today.
+  let subject: Subject | undefined = {
+    days: impliedDay ? [] : options.map((option) => sayDays(option, today)),
+    details,
+  };
+  const reading = (from: string | null, to: string | null, confidence: Confidence, clarify: string): GroupReading => ({
+    time: { start, end, from, to, confidence, ...(confidence !== "high" && { clarify }) },
+    hasDay: day !== undefined,
+    ...(subject && { subject }),
   });
 
+  if (day?.question || (days.to - days.from > 1 && window)) subject = undefined;
   if (days.to - days.from > 1 && window) {
     return reading(
       localTime(days.from),
@@ -743,9 +776,10 @@ function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): Tim
   let question = day?.question;
   if (day?.fromNow && window) question = undefined;
   if (day?.bare && !window && confidence === "high") confidence = "low";
-  question ??= ask(day?.options ?? [days]);
+  question ??= ask();
   if (minutes?.from === MIDNIGHT && !hour?.until) {
     confidence = lowest("medium", confidence);
+    subject = undefined;
     question = questions.midnight(spoken(days.from, today), spoken(days.from + 1, today));
   }
 
@@ -761,6 +795,7 @@ function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): Tim
 
   const bound = day && DAY_BOUND.exec(folded.slice(Math.max(0, start - 30), start));
   if (day && bound?.groups) {
+    subject = undefined;
     start = Math.max(0, start - 30) + bound.index;
     const current = localTime(today, now.minute);
     if (bound.groups.before) return reading(current < from ? current : null, from, confidence, question);
@@ -783,5 +818,17 @@ function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): Tim
 /** Every time in a text, in its order. The positions are the ones of `text`. */
 export function findTimes(text: string, now: LocalNow): TimeReading[] {
   const folded = fold(text);
-  return joinPieces(folded, findPieces(text, now.today)).flatMap((group) => readGroup(folded, group, now) ?? []);
+  const readings = joinPieces(folded, findPieces(text, now.today)).flatMap(
+    (group) => readGroup(folded, group, now) ?? [],
+  );
+  const denied = findDenied(
+    folded,
+    readings.map(({ time, hasDay }) => ({ start: time.start, end: time.end, hasDay })),
+  );
+  return readings.map(({ time, subject }, index) => {
+    // A date that does not exist already has its question.
+    if (!denied.has(index) || (time.from === null && time.to === null)) return time;
+    const { days, details } = subject ?? { days: [questions.quoted(text.slice(time.start, time.end))], details: [] };
+    return { ...time, confidence: "low", clarify: questions.ruledOut(days, details) };
+  });
 }

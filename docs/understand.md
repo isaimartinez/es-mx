@@ -61,14 +61,22 @@ In all of these, **now is Tuesday, March 9, 2027, at 10:00 in Mexico City.** The
 | "el 5 de marzo" | 2028-03-05 | medium | "¿Sería el domingo 5 de marzo de 2028?" |
 | "el 15" | 2027-03-15 | low | "¿Sería el lunes 15 de marzo?" |
 | "el jueves a las 5" | 2027-03-11 17:00 | medium | "¿Sería el jueves 11 de marzo, a las 5 de la tarde?" |
-| "el jueves a las 9" | 2027-03-11 09:00 | medium | "¿Sería el jueves 11 de marzo, a las 9 de la mañana?" |
+| "el jueves a las 9" | 2027-03-11 09:00 | medium | "¿Sería el jueves 11 de marzo, a las 9 de la mañana o a las 9 de la noche?" |
+| "a las 7" | 2027-03-10 07:00 | medium | "¿Sería mañana a las 7 de la mañana o hoy a las 7 de la noche?" |
+| "mañana a las 7" | 2027-03-10 07:00 | medium | "¿Sería mañana, a las 7 de la mañana o a las 7 de la noche?" |
+| "hoy a las 7" | 2027-03-09 19:00 | high | |
+| "a las 6" | 2027-03-09 18:00 | medium | "¿Sería hoy a las 6 de la tarde o mañana a las 6 de la mañana?" |
 | "el jueves a las 12 de la noche" | 2027-03-12 00:00 | medium | "¿Sería la noche del jueves 11 de marzo al viernes 12 de marzo?" |
 | "me duele desde el lunes" | from 2027-03-08 | low | "¿Sería desde el lunes 8 de marzo que ya pasó, o a partir del lunes 15 de marzo?" |
 | "hasta el jueves" | 2027-03-09 10:00 to 2027-03-11 24:00 | medium | "¿Sería antes de que acabe el jueves 11 de marzo, o a partir de ese día?" |
+| "el jueves no puedo", "no puedo el jueves", "el jueves no" | 2027-03-11 | low | "¿Entonces el jueves 11 de marzo no se puede?" |
+| "el jueves a las 5 no puedo" | 2027-03-11 17:00 | low | "¿Entonces el jueves 11 de marzo, a las 5 de la tarde, no se puede?" |
+| "el próximo jueves no puedo" | 2027-03-11 | low | "¿Qué día es el que no se puede: el jueves 11 de marzo o el jueves 18 de marzo?" |
+| "¿no tiene algo el jueves?", "¿por qué no el jueves?", "no, mejor el jueves" | 2027-03-11 | high | |
 
 ### The choices behind them
 
-None of these comes from an official source. The owner, a native speaker, approved them on 2026-12-23.
+None of these comes from an official source. The owner, a native speaker, approved them on 2026-12-23, and the last two of this list, which came later, on 2026-12-24.
 
 - **"El próximo jueves" and "el jueves que viene"** are the nearest Thursday. If it is in this same week, some people mean the one after, so it asks. If it is already in the next week, both readings agree and it does not. That is why "el lunes que viene" never asks: the next Monday is always in the next week.
 - **The week starts on Monday.** On a Sunday, "la semana que viene" starts the next day.
@@ -80,6 +88,8 @@ None of these comes from an official source. The owner, a native speaker, approv
 - **"A fin de mes" is the last 3 days,** and "a finales de mes" the last 7.
 - **An hour without "de la tarde" or "pm"** is in the morning from 7 to 11, and in the afternoon from 12 to 6. It asks, unless it is noon or only one of the two is left today.
 - **A date without a year** is the next one. If it passed less than 180 days ago, it asks.
+- **The question about an hour** offers that reading and the same hour in the other half of the day. It never offers an hour of today that already passed, or one before 6 in the morning, which people say with "de la mañana" or "de la madrugada". With no day, each hour is the next time that it comes. For a day that already passed, as in "ayer a las 7", it offers both.
+- **A time that the person rules out,** as in "el jueves no puedo", keeps its `start` and `end`. It is `low`, and the question asks if that is the time that does not work. An app must not offer it.
 
 ## Mandatory rest days
 
@@ -122,7 +132,12 @@ Only the format is checked, and that the date inside exists. **It does not say t
 
 ## What it does not understand
 
-- **Negation.** "El jueves no puedo" returns that Thursday. So does a date in the past tense, such as "el jueves fui".
+- **Negation outside its lists.** It looks for closed lists of words in the same clause, in `src/data/negation.ts`:
+  - It misses a reason with no "no", such as "el jueves trabajo", which stays `high`.
+  - In "el jueves, el viernes no puedo", the comma leaves Thursday out.
+  - It also asks when the no is only a condition, as in "si no puedo el jueves le aviso".
+  - "El jueves no puedo en la mañana" lowers the whole Thursday, and "en la mañana" is read apart, as the one of today.
+- **The past tense.** "El jueves fui" returns the next Thursday.
 - **A part of the day for two days.** In "el jueves o el viernes en la tarde", only Friday gets the afternoon, and Thursday is the whole day.
 - **References to something said before:** "a la misma hora", "ese día", "el otro".
 - **Whole months, and counting in months, hours or minutes:** "en mayo", "el mes que viene", "en un mes", "en 20 minutos".

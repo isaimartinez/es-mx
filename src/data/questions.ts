@@ -49,6 +49,25 @@ export const say = {
 export const questions = {
   /** "¿Sería el jueves 11 de marzo o el jueves 18 de marzo, a las 5 de la tarde?" */
   wouldItBe: (days: string[], details: string[]) => `¿Sería ${[days.join(" o "), ...details].join(", ")}?`,
+  /** Each day with its own hours: "¿Sería mañana a las 7 de la mañana o hoy a las 7 de la noche?" */
+  whichHour: (choices: readonly { day: string; hours: readonly string[] }[]) => {
+    const [first] = choices;
+    if (choices.every(({ hours }) => hours.join() === first?.hours.join())) {
+      return questions.wouldItBe(
+        choices.map(({ day }) => day),
+        [first?.hours.join(" o ") ?? ""],
+      );
+    }
+    const separator = choices.some(({ hours }) => hours.length > 1) ? ", o " : " o ";
+    return `¿Sería ${choices.map(({ day, hours }) => `${day} ${hours.join(" o ")}`).join(separator)}?`;
+  },
+  hourPassed: "Esa hora de hoy ya pasó. ¿Qué día sería?",
+  /** For "el jueves no puedo". */
+  ruledOut: (days: readonly string[], details: readonly string[]) =>
+    days.length > 1
+      ? `¿Qué día es el que no se puede: ${[days.join(" o "), ...details].join(", ")}?`
+      : `¿Entonces ${[...days, ...details].join(", ")}${days.length > 0 && details.length > 0 ? "," : ""} no se puede?`,
+  quoted: (found: string) => `«${found}»`,
   ahorita: "¿Sería en este momento o más tarde?",
   whatTime: "¿Como a qué hora sería?",
   whatDay: "¿Qué día sería?",
