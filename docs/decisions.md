@@ -1,6 +1,6 @@
 # Decisions
 
-The owner approved 1 to 9 on 2026-12-23. Number 10 is pending.
+The owner approved 1 to 9 on 2026-12-23, and 10 on 2026-12-24.
 
 ## 1. Name
 
@@ -115,7 +115,7 @@ The owner pointed at a validator that already exists in a private codebase, to r
 
 ## 10. What `reply` does where the plan did not say
 
-**Pending the owner's confirmation.** All of it is implemented and tested.
+All of it is implemented and tested.
 
 ### When there is no good reply
 

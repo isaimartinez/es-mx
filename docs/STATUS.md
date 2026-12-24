@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phases 1 and 2 are done and merged. Phase 3 is done in the branch `feat/reply`, and waits for the owner. Next is phase 4, in its own session.
+**Now:** phases 1 to 3 are done. Next is phase 4, in its own session.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -22,7 +22,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 | **0. Plan**, done | These documents | The owner approves them |
 | **1. `check`**, done | The rules engine, the approved rules, the command line (`npx es-mx check "texto"` and `--file`) | Every rule has tests that pass and tests that fail, and the known false positives are tested |
 | **2. `understand`**, done | Times, rest days, money and IDs, each with `confidence` and, if ambiguous, `clarify` | Table tests with a fixed `now`, and every official rule has its source |
-| **3. `reply`**, done in `feat/reply` | The instructions, two providers, and generate, check, repair, fall back | Tests with a fake provider that fails on purpose and then gets it right. Attempts, latency and tokens are recorded |
+| **3. `reply`**, done | The instructions, two providers, and generate, check, repair, fall back | Tests with a fake provider that fails on purpose and then gets it right. Attempts, latency and tokens are recorded |
 | **4. Measure** | Sinred's 43 Spanish cases and 15 to 20 new ones, with and without the layer, on Qwen3 4B and Claude Haiku 5.5 | Real results in `results/` for both, and a summary that says so if the layer does not help |
 | **5. Publish** | README, a simulated conversation in `examples/`, CI with a badge, `docs/agent-log.md`, and the package ready | Anyone can install it and run the example by following the README. `npm publish` waits for the owner's yes |
 
@@ -77,14 +77,14 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - The pipeline, the instructions, the providers and the register of `auto` were broken on purpose in 95 ways, and each one made a test fail. The words of `informalAsks` and `formalAsks` were not removed one by one.
 - For phase 4: `attempts` has the findings, latency and tokens of each call, so the rules that saved a reply can be read from it. An attempt with `problem: "error"` is a failed call, not a bad reply, and should be counted apart. The instructions ask for Spanish always, so the cases about translation or the language of the reply can get worse with the layer.
 
-**For the owner to judge, as a native speaker,** all in `src/data/`:
+**Approved by the owner on 2026-12-24, as a native speaker,** all in `src/data/`:
 
 - **The instructions** in `replies.ts`. They name words to avoid, such as "vale", and a small model can copy them. Phase 4 will tell.
 - **The repair message** in `replies.ts`, with its lines for a reply that was cut or empty.
 - **The safe text:** "Una disculpa: por el momento no es posible responder a este mensaje." It says neither tú nor usted, and it does not promise that someone will write back.
 - **`informalAsks` and `formalAsks`** in `register.ts`, which decide the register in `auto`.
 
-**For the owner to confirm:** [decision 10](decisions.md#10-what-reply-does-where-the-plan-did-not-say), above all that a provider that fails gives the safe text instead of rejecting.
+**Also approved that day:** [decision 10](decisions.md#10-what-reply-does-where-the-plan-did-not-say), with a provider that fails giving the safe text instead of rejecting.
 
 ### Details that are easy to lose
 
