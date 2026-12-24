@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phase 1 is done and merged, and phase 2 is done, with its readings approved, and waiting to be merged. Phase 3 starts after that, in its own session.
+**Now:** phases 1 and 2 are done and merged. Next is phase 3, in its own session.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -62,7 +62,12 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - **"Al rato"** is any time left today, and it asks for the hour.
 - **The hours of each part of the day,** and that "a las 7" without more is in the morning and "a las 6" in the afternoon.
 
-**Still for the owner to judge:** the questions in `src/data/questions.ts` that are not in that table, and the lists in `src/data/times.ts`.
+**Changed after the merge, at the owner's request:**
+
+- A time that the person rules out, as in "el jueves no puedo", is `low` and asks about it. What it misses is in [`understand.md`](understand.md#what-it-does-not-understand).
+- For an hour with no part of the day, as in "a las 7", the question also offers the other half of the day if it is still ahead.
+
+**Still for the owner to judge:** the wording of those two new questions, the lists in `src/data/negation.ts`, the questions in `src/data/questions.ts` that are not in that table, and the lists in `src/data/times.ts`.
 
 ### Details that are easy to lose
 
