@@ -2,7 +2,7 @@
 
 A Mexican Spanish layer on top of any language model.
 
-**Status: in progress.** Only the checks work, and nothing is published on npm yet. The plan is in [`docs/STATUS.md`](docs/STATUS.md).
+**Status: in progress.** The checks and the reading of messages work, the replies do not yet, and nothing is published on npm yet. The plan is in [`docs/STATUS.md`](docs/STATUS.md).
 
 It will do three things:
 
@@ -32,6 +32,17 @@ const layer = createLayer({ register: "usted" });
 layer.check("Le ofrezco el jueves a las 11:15.", { facts: { openings: ["2027-03-11T10:00"] } });
 // [{ rule: "ungrounded-number", severity: "warning", span: { start: 27, end: 32 }, message }]
 ```
+
+## Try the reading of messages
+
+```ts
+const layer = createLayer({ timezone: "America/Mexico_City" });
+layer.understand("¿tiene algo pa'l jueves en la tarde?", { now: new Date("2027-03-09T10:00-06:00") });
+// { times: [{ text: "jueves en la tarde", span: { start: 17, end: 35 },
+//     start: "2027-03-11T12:00", end: "2027-03-11T19:00", confidence: "high" }], money: [], ids: [] }
+```
+
+When something is ambiguous, `clarify` has the question to ask, in Spanish. How each expression is read, and what is not understood, is in [`docs/understand.md`](docs/understand.md).
 
 ## License
 

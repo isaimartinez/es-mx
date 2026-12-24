@@ -4,11 +4,11 @@ Where each official rule comes from. All were read on 2026-12-23. If something i
 
 | Topic | Confirmed | Still missing |
 | --- | --- | --- |
-| Rest days | The nine cases of the law | Local election days, which each state sets |
+| Rest days | The nine cases of the law, and the years of part VII | Local election days, which each state sets |
 | CURP | Structure and format | The formula of the check digit |
 | RFC | Format, for people and companies | The formula of the check digit |
 | Phone | 10 digits, country code 52 | Nothing |
-| Postal code | Nothing yet | An official source for the 5 digits |
+| Postal code | 5 digits | Which codes exist |
 
 ## Mandatory rest days
 
@@ -27,6 +27,7 @@ Where each official rule comes from. All were read on 2026-12-23. If something i
 | IX | The day that federal and local election laws set, for ordinary elections |
 
 - Part VII changed on [2024-09-30](https://gaceta.diputados.gob.mx/PDF/66/2024/sep/DOF30sep2024-Art74LeyFedTrabajo.pdf). It used to be December 1, so older lists are wrong.
+- Part VII says "every six years" but not which ones. [Article 83 of the Constitution](https://www.diputados.gob.mx/LeyesBiblio/pdf/CPEUM.pdf), in the text with its last reform published on 2026-10-07, starts each term on October 1 and makes it last six years. A transitory article of the 2014-02-10 reform ends the previous term on September 30, 2024. So the years are 2024, 2030, 2036 and so on.
 - Part IX cannot be calculated from the date alone. The library will say so instead of guessing.
 - "El puente" is not in the law. It is how people use the days that fall on a Monday.
 
@@ -58,8 +59,12 @@ Where each official rule comes from. All were read on 2026-12-23. If something i
 [Plan Técnico Fundamental de Numeración, DOF 2018-05-11](https://dof.gob.mx/nota_detalle_popup.php?codigo=5522388), in force since 2019-08-03.
 
 - The national number has 10 digits (definition 2.34), and Mexico's country code is 52 (definition 2.6).
-- The plan removed the prefixes 01, 044 and 045.
+- The plan removed the prefixes 01, 044 and 045, and the 1 that went after 52 in calls from abroad to a mobile.
 
 ## Postal code
 
-Not confirmed yet. It has to be done before phase 2 implements it.
+[Norma Técnica sobre Domicilios Geográficos, DOF 2024-11-22](https://sidof.segob.gob.mx/notas/docFuente/5743561), article 3, part VI, and component 7 of the address.
+
+- It is a "clave numérica compuesta por cinco dígitos, asignada por el Servicio Postal Mexicano".
+- The same document says to write it with "C.P.".
+- It does not say which codes exist, or what each digit means, so only the 5 digits are checked.

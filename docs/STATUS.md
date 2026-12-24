@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phase 1 is done and merged. Next is phase 2, in its own session.
+**Now:** phase 1 is done and merged, and phase 2 is done and waiting for the owner's review, above all of the readings in [`understand.md`](understand.md). Phase 3 starts after that, in its own session.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -21,7 +21,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 | --- | --- | --- |
 | **0. Plan**, done | These documents | The owner approves them |
 | **1. `check`**, done | The rules engine, the approved rules, the command line (`npx es-mx check "texto"` and `--file`) | Every rule has tests that pass and tests that fail, and the known false positives are tested |
-| **2. `understand`** | Times, rest days, money and IDs, each with `confidence` and, if ambiguous, `clarify` | Table tests with a fixed `now`, and every official rule has its source |
+| **2. `understand`**, done | Times, rest days, money and IDs, each with `confidence` and, if ambiguous, `clarify` | Table tests with a fixed `now`, and every official rule has its source |
 | **3. `reply`** | The instructions, two providers, and generate, check, repair, fall back | Tests with a fake provider that fails on purpose and then gets it right. Attempts, latency and tokens are recorded |
 | **4. Measure** | Sinred's 43 Spanish cases and 15 to 20 new ones, with and without the layer, on Qwen3 4B and Claude Haiku 5.5 | Real results in `results/` for both, and a summary that says so if the layer does not help |
 | **5. Publish** | README, a simulated conversation in `examples/`, CI with a badge, `docs/agent-log.md`, and the package ready | Anyone can install it and run the example by following the README. `npm publish` waits for the owner's yes |
@@ -41,6 +41,27 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 - **The word lists in `src/data/`,** above all `spain.ts` and `rioplatense.ts`. "Vídeo" with an accent, "parking" and "DNI" were added to the first one.
 - **The messages in `src/data/messages.ts`.**
+
+### What phase 2 left
+
+- `createLayer({ timezone }).understand(text, { now })` works, and so does `restDays(year)`. How each expression is read is in [`understand.md`](understand.md), and the tests read its table.
+- **Added to the approved API,** for the owner to confirm:
+  - `confidence` is `"high"`, `"medium"` or `"low"`. A number would look more exact than it is.
+  - `start` and `end` are local times without a zone, like the ones in `facts`. They are `null` when there is no date to give.
+  - `restDays(year)` is exported, because it is where the library says that it does not know the election days.
+- `understand` uses the text helpers of `check` (`src/check/text.ts`). `fold` moved there from `grounding.ts`, and no rule of `check` changed.
+- `check` and `understand` still read dates with separate code. `check` only compares, so it has no `now`.
+- The postal code has its source now, in [`sources.md`](sources.md). The formulas of the check digits still do not.
+- The parsers, their conditions and their word lists were broken on purpose, one by one, in 125 ways. Each one made a test fail.
+
+**For the owner to judge, as a native speaker:**
+
+- **"El próximo jueves" and "el lunes que viene"** are the nearest one, and it asks if that is in this same week.
+- **"En quince días"** is two weeks, on the same weekday, and it asks.
+- **"La quincena"** is the next 15th or last day of the month, and it is not moved when it falls on a weekend.
+- **"Al rato"** is any time left today, and it asks for the hour.
+- **The hours of each part of the day,** and that "a las 7" without more is in the morning and "a las 6" in the afternoon.
+- **The questions in `src/data/questions.ts`** and the lists in `src/data/times.ts`.
 
 ### Details that are easy to lose
 
