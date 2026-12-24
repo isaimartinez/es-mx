@@ -76,7 +76,7 @@ In all of these, **now is Tuesday, March 9, 2027, at 10:00 in Mexico City.** The
 
 ### The choices behind them
 
-None of these comes from an official source. The owner, a native speaker, approved them on 2026-12-23, except for the last two of this list, which came later and still have to be judged.
+None of these comes from an official source. The owner, a native speaker, approved them on 2026-12-23, and the last two of this list, which came later, on 2026-12-24.
 
 - **"El próximo jueves" and "el jueves que viene"** are the nearest Thursday. If it is in this same week, some people mean the one after, so it asks. If it is already in the next week, both readings agree and it does not. That is why "el lunes que viene" never asks: the next Monday is always in the next week.
 - **The week starts on Monday.** On a Sunday, "la semana que viene" starts the next day.
@@ -136,6 +136,7 @@ Only the format is checked, and that the date inside exists. **It does not say t
   - It misses a reason with no "no", such as "el jueves trabajo", which stays `high`.
   - In "el jueves, el viernes no puedo", the comma leaves Thursday out.
   - It also asks when the no is only a condition, as in "si no puedo el jueves le aviso".
+  - "El jueves no puedo en la mañana" lowers the whole Thursday, and "en la mañana" is read apart, as the one of today.
 - **The past tense.** "El jueves fui" returns the next Thursday.
 - **A part of the day for two days.** In "el jueves o el viernes en la tarde", only Friday gets the afternoon, and Thursday is the whole day.
 - **References to something said before:** "a la misma hora", "ese día", "el otro".
