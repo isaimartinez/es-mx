@@ -24,6 +24,7 @@ export function buildInstructions({ register, tone, timezone, currency, now, fac
     say.timezone(timezone),
     ...(now === undefined ? [] : [say.now({ weekday: weekdayOf(now.today), ...partsOf(now.today) }, now.minute)]),
     say.currency[currency],
+    say.askedFormat,
     say.grounding,
     say.onlyTheReply,
   ];
