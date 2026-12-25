@@ -1,8 +1,9 @@
-# Qwen3-4B-Instruct-2507-4bit
+# Qwen3-4B-Instruct-2507-4bit.quoted-examples
 
-Written by `npm run eval:summary` from [`Qwen3-4B-Instruct-2507-4bit.json`](Qwen3-4B-Instruct-2507-4bit.json), which has every reply. How it was measured is in [the evals](../evals/README.md), and what it means in [the summary](README.md).
+Written by `npm run eval:summary` from [`Qwen3-4B-Instruct-2507-4bit.quoted-examples.json`](Qwen3-4B-Instruct-2507-4bit.quoted-examples.json), which has every reply. How it was measured is in [the evals](../evals/README.md), and what it means in [the summary](README.md).
 
 - **Run:** 2026-12-24, with node 24.24.0, revision 50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b, mlx-lm and mlx 0.32.2, 0.33.0
+- **Instructions of the layer:** `quoted-examples`, with SHA-256 `96764c0b531b`
 - **Settings, the same in both conditions:** `{"max_tokens":1024,"temperature":0.7,"top_p":0.8,"top_k":20,"chat_template_kwargs":{"enable_thinking":false},"seeds":[1,2,3]}`
 - **Compared:** 62 of 62 cases, three tries each. **Failed calls:** 0
 

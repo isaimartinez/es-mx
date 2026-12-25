@@ -5,14 +5,29 @@ import type { Run } from "./runner.ts";
 import { emptyPage, headline, nameOf, pageOf, withFigures } from "./summary.ts";
 
 export const RESULTS = new URL("../results/", import.meta.url);
-const fileOf = (run: Pick<Run, "model">, extension: string) => new URL(`${nameOf(run)}.${extension}`, RESULTS);
+const fileOf = (run: Pick<Run, "model" | "instructions">, extension: string) =>
+  new URL(`${nameOf(run)}.${extension}`, RESULTS);
 
 export function loadRuns(): Run[] {
   if (!existsSync(RESULTS)) return [];
   return readdirSync(RESULTS)
     .filter((file) => file.endsWith(".json"))
-    .toSorted()
-    .map((file) => JSON.parse(readFileSync(new URL(file, RESULTS), "utf8")) as Run);
+    .map((file) => JSON.parse(readFileSync(new URL(file, RESULTS), "utf8")) as Run)
+    .toSorted((a, b) => a.date.localeCompare(b.date) || nameOf(a).localeCompare(nameOf(b)));
+}
+
+/** The run to go on with, if there is one. It throws if it would mix replies that cannot be compared. */
+export function earlierRun(runs: readonly Run[], run: Run): Run | undefined {
+  const earlier = runs.find((other) => nameOf(other) === nameOf(run));
+  if (!earlier) return undefined;
+  if (earlier.instructions.sha256 !== run.instructions.sha256) {
+    throw new Error(`${nameOf(run)} had other instructions. Give the new ones a name in evals/instructions.ts.`);
+  }
+  const conditions = ({ settings, maxAttempts }: Run) => JSON.stringify([settings, maxAttempts]);
+  if (conditions(earlier) !== conditions(run)) {
+    throw new Error(`results/ has ${nameOf(run)} with other settings. Delete it to start again.`);
+  }
+  return earlier;
 }
 
 export function saveRun(run: Run) {

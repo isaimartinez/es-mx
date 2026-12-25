@@ -11,7 +11,8 @@ import type { Provider } from "../src/index.ts";
 import { anthropic } from "../src/providers/anthropic.ts";
 import { openaiCompatible } from "../src/providers/openai-compatible.ts";
 import { loadCases } from "./cases.ts";
-import { loadRuns, saveRun, writePages } from "./results.ts";
+import { currentInstructions } from "./instructions.ts";
+import { earlierRun, loadRuns, saveRun, writePages } from "./results.ts";
 import { type Budget, failed, type Price, type Run, runCases, SEEDS, spentOn } from "./runner.ts";
 
 const { positionals, values } = parseArgs({
@@ -117,14 +118,15 @@ const unknown = wanted?.filter((id) => !all.some((item) => item.id === id)) ?? [
 if (unknown.length > 0) throw new Error(`There is no case ${unknown.join(", ")}`);
 const cases = wanted ? all.filter(({ id }) => wanted.includes(id)) : all;
 
-const run: Run = { date: new Date().toLocaleDateString("sv"), maxAttempts: 2, ...about, replies: [] };
-const earlier = loadRuns().find(({ model }) => model === run.model);
-if (earlier) {
-  const same =
-    JSON.stringify([earlier.settings, earlier.maxAttempts]) === JSON.stringify([run.settings, run.maxAttempts]);
-  if (!same) throw new Error(`results/ has a run of ${run.model} with other settings. Delete it to start again.`);
-  Object.assign(run, { date: earlier.date, replies: earlier.replies });
-}
+const run: Run = {
+  date: new Date().toLocaleDateString("sv"),
+  maxAttempts: 2,
+  instructions: currentInstructions(),
+  ...about,
+  replies: [],
+};
+const earlier = earlierRun(loadRuns(), run);
+if (earlier) Object.assign(run, { date: earlier.date, replies: earlier.replies });
 
 const budget = about.price && worstCall ? { max: maxCost, price: about.price, worstCall } : undefined;
 const { replies, stopped } = await runCases({

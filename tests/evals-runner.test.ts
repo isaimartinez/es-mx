@@ -11,7 +11,8 @@ import {
   loadSinred,
   plainSystem,
 } from "../evals/cases.ts";
-import { loadRuns, pages } from "../evals/results.ts";
+import { currentInstructions, fingerprintOf } from "../evals/instructions.ts";
+import { earlierRun, loadRuns, pages } from "../evals/results.ts";
 import { type Budget, type Run, runCases, type SavedReply, SEEDS, spentOn } from "../evals/runner.ts";
 import { score } from "../evals/score.ts";
 import {
@@ -20,12 +21,13 @@ import {
   headline,
   inventedOf,
   median,
+  nameOf,
   pageOf,
   repairsOf,
   scoreRun,
   withFigures,
 } from "../evals/summary.ts";
-import { instructions, safeText } from "../src/data/replies.ts";
+import { instructions, repair, safeText } from "../src/data/replies.ts";
 import type { Generated, GenerateRequest } from "../src/index.ts";
 
 const [visit] = appointments.cases as [AppointmentCase];
@@ -240,10 +242,59 @@ test("the cost has every attempt in it", () => {
   assert.equal(median([]), null);
 });
 
+const runOf = (change: Partial<Run> = {}): Run => ({
+  ...{ model: "a/fake", provider: "openai-compatible", date: "2026-12-24", settings: {} },
+  ...{ instructions: { name: "old", sha256: "1" }, maxAttempts: 2, versions: { node: "24" }, replies: [] },
+  ...change,
+});
+
+test("a run goes on only from one of the same model with the same instructions", () => {
+  const [old, other] = [runOf(), runOf({ model: "a/other", instructions: { name: "new", sha256: "2" } })];
+  assert.equal(earlierRun([old, other], runOf()), old);
+  assert.equal(earlierRun([old, other], runOf({ instructions: { name: "new", sha256: "2" } })), undefined);
+  assert.throws(() => earlierRun([old], runOf({ instructions: { name: "old", sha256: "2" } })), /other instructions/);
+  assert.throws(() => earlierRun([old], runOf({ settings: { seed: 1 } })), /other settings/);
+  assert.throws(() => earlierRun([old], runOf({ maxAttempts: 3 })), /other settings/);
+});
+
+test("two runs of a model are saved, shown and scored apart", () => {
+  const good = runOf({ replies: [...plainGood, ...saved({ texts: [visit.good] })] });
+  const bad = runOf({
+    instructions: { name: "new", sha256: "2" },
+    replies: [...plainGood, ...saved({ texts: [visit.bad] })],
+  });
+  assert.deepEqual([nameOf(good), nameOf(bad)], ["fake.old", "fake.new"]);
+  const rows = headline([good, bad], [visit]).split("\n");
+  const row = (name: string) =>
+    rows.find((line) => line.includes(`(fake.${name}.md)`) && line.includes("Appointments"));
+  assert.match(row("old") ?? "", /\| old \| Appointments \| 1 of 1 \| \*\*1 of 1\*\*/);
+  assert.match(row("new") ?? "", /\| new \| Appointments \| 1 of 1 \| \*\*0 of 1\*\*/);
+  assert.match(pageOf(good, [visit]), /\*\*Instructions of the layer:\*\* `old`/);
+});
+
+test("the fingerprint changes with any text that the model gets from the layer", () => {
+  const texts = { instructions, repair };
+  const before = fingerprintOf(texts);
+  assert.equal(currentInstructions().sha256, before);
+  const changed = [
+    { ...texts, instructions: { ...instructions, dates: "x" } },
+    { ...texts, instructions: { ...instructions, currency: { ...instructions.currency, USD: "x" } } },
+    { ...texts, instructions: { ...instructions, register: { ...instructions.register, tu: "x" } } },
+    { ...texts, instructions: { ...instructions, tone: () => "x" } },
+    { ...texts, repair: { ...repair, cut: "x" } },
+    { ...texts, repair: { ...repair, request: () => "x" } },
+  ];
+  for (const change of changed) assert.notEqual(fingerprintOf(change), before);
+});
+
+test("the saved runs do not share a name", () => {
+  const names = loadRuns().map(nameOf);
+  assert.equal(new Set(names).size, names.length);
+});
+
 test("the page says what got better and what the layer broke", () => {
   const [other, same] = loadSinred();
   assert.ok(other && same);
-  const about = { model: "a/fake", provider: "openai-compatible", date: "2026-12-24", settings: {} } as const;
   const replies = [
     ...saved({ condition: "plain", texts: [visit.bad] }),
     ...saved({ texts: [visit.good] }),
@@ -252,7 +303,7 @@ test("the page says what got better and what the layer broke", () => {
     ...saved({ id: same.id, condition: "plain", texts: [same.good] }),
     ...saved({ id: same.id, texts: [same.good] }),
   ];
-  const fakeRun: Run = { ...about, maxAttempts: 2, versions: { node: "24" }, replies };
+  const fakeRun = runOf({ replies });
   const page = pageOf(fakeRun, [visit, other, same]);
   const part = (title: string) => page.split(`## ${title}\n`)[1]?.split("\n## ")[0] ?? "";
   assert.match(part("What got better"), new RegExp(`${visit.id} \\| 0 of 3 \\| 3 of 3`));

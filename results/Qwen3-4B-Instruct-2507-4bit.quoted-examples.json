@@ -1,6 +1,10 @@
 {
   "date": "2026-12-24",
   "maxAttempts": 2,
+  "instructions": {
+    "name": "quoted-examples",
+    "sha256": "96764c0b531b1892bdd3373174e618af85c2ab0da9914fdb8b5fab58290b03b7"
+  },
   "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
   "provider": "openai-compatible",
   "settings": {

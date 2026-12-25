@@ -6,10 +6,10 @@
 
 <!-- figures: npm run eval:summary -->
 
-| Model | Group | Cases, without | Cases, with | Replies, without | With, before repairs | With | Extra time, median | Cost per 1,000 replies |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.md) | Sinred | 28 of 43 | **27 of 43** | 96 of 129 | 90 | **90** | +0.02 s | free, local |
-| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.md) | Appointments | 4 of 19 | **9 of 19** | 15 of 57 | 30 | **30** | -0.03 s | free, local |
+| Model | Instructions | Group | Cases, without | Cases, with | Replies, without | With, before repairs | With | Extra time, median | Cost per 1,000 replies |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.quoted-examples.md) | quoted-examples | Sinred | 28 of 43 | **27 of 43** | 96 of 129 | 90 | **90** | +0.02 s | free, local |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.quoted-examples.md) | quoted-examples | Appointments | 4 of 19 | **9 of 19** | 15 of 57 | 30 | **30** | -0.03 s | free, local |
 
 <!-- end of figures -->
 
