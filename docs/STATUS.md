@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phases 1 to 3 are done. Phase 4 is in progress in `feat/measure`: Qwen3 4B is measured, and Claude Haiku 5.5 waits for the owner's yes to its cost.
+**Now:** phases 1 to 4 are done. Next is phase 5, in its own session.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -23,7 +23,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 | **1. `check`**, done | The rules engine, the approved rules, the command line (`npx es-mx check "texto"` and `--file`) | Every rule has tests that pass and tests that fail, and the known false positives are tested |
 | **2. `understand`**, done | Times, rest days, money and IDs, each with `confidence` and, if ambiguous, `clarify` | Table tests with a fixed `now`, and every official rule has its source |
 | **3. `reply`**, done | The instructions, two providers, and generate, check, repair, fall back | Tests with a fake provider that fails on purpose and then gets it right. Attempts, latency and tokens are recorded |
-| **4. Measure** | Sinred's 43 Spanish cases and 15 to 20 new ones, with and without the layer, on Qwen3 4B and Claude Haiku 5.5 | Real results in `results/` for both, and a summary that says so if the layer does not help |
+| **4. Measure**, done | Sinred's 43 Spanish cases and 15 to 20 new ones, with and without the layer, on Qwen3 4B. Claude Haiku 5.5 was left out by the owner | Real results in `results/`, and a summary that says so if the layer does not help |
 | **5. Publish** | README, a simulated conversation in `examples/`, CI with a badge, `docs/agent-log.md`, and the package ready | Anyone can install it and run the example by following the README. `npm publish` waits for the owner's yes |
 
 ### What phase 1 left
@@ -86,12 +86,11 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 **Also approved that day:** [decision 10](decisions.md#10-what-reply-does-where-the-plan-did-not-say), with a provider that fails giving the safe text instead of rejecting.
 
-### Phase 4, in progress
+### What phase 4 left
 
-- [x] The 43 cases of Sinred and 19 new ones, the scorer and the runner, committed before any model ran
-- [x] Qwen3 4B, with the 372 replies in [`results/`](../results/README.md)
-- [ ] Claude Haiku 5.5. **It needs the owner's yes** and a key in `.env`
-- [ ] The summary with both models
+- 62 cases, a scorer and a runner in [`evals/`](../evals/README.md), and the 372 replies of Qwen3 4B in [`results/`](../results/README.md). The cases were committed before any model ran.
+- **Claude Haiku 5.5 was not measured.** On 2026-12-25 the owner decided not to spend on APIs. No call was made. The command exists and has never been run, so the provider `anthropic` has still only been tested with a mocked transport.
+- What a bigger model does, the cost per 1,000 replies and whether the repairs work are still unknown.
 
 **What Qwen3 4B showed:**
 

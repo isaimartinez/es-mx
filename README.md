@@ -2,7 +2,7 @@
 
 A Mexican Spanish layer on top of any language model.
 
-**Status: in progress.** The checks, the reading of messages and the replies work, but no real model has been measured with them, and nothing is published on npm yet. The plan is in [`docs/STATUS.md`](docs/STATUS.md).
+**Status: in progress.** The checks, the reading of messages and the replies work, and one small model has been measured with them. Nothing is published on npm yet. The plan is in [`docs/STATUS.md`](docs/STATUS.md).
 
 It does three things:
 
@@ -69,7 +69,7 @@ For Claude, install `@anthropic-ai/sdk` and use `anthropic({ model: "claude-haik
 
 If the reply has an error, such as "Vale, os confirmo la cita", the model is called again with the exact failures. After `maxAttempts` calls, 2 by default, `text` is a safe text, `ok` is `false` and the app decides. Warnings are only reported. What happens when the model fails, refuses or is cut is in [decision 10](docs/decisions.md#10-what-reply-does-where-the-plan-did-not-say).
 
-**Whether this makes replies better is not measured yet.** That is the next phase.
+**Does it make replies better?** With Qwen3 4B, the only model measured, it does in one thing: the replies about appointments keep the usted, and 9 of 19 cases pass instead of 4. In 43 cases about other tasks it does not help, and it breaks some: the model copies the examples in the instructions. [The results](results/README.md) have every reply.
 
 ## License
 

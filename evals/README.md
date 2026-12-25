@@ -18,7 +18,7 @@ Never part of `npm test`. Each command goes on where the last run stopped, and a
 | Command | What it does |
 | --- | --- |
 | `npm run eval -- qwen` | Qwen3 4B, local and free. It needs `mlx_lm.server`, or another server with the same API, at `EVAL_BASE_URL` (`http://127.0.0.1:8080/v1` by default) |
-| `npm run eval -- haiku --max-cost 1` | Claude Haiku 5.5. **It costs money.** It needs `ANTHROPIC_API_KEY` in `.env`, and stops before any call that could go past that many dollars |
+| `npm run eval -- haiku --max-cost 1` | Claude Haiku 5.5. **It costs money, and it has never been run.** It needs `ANTHROPIC_API_KEY` in `.env`, and stops before any call that could go past that many dollars |
 | `npm run eval:summary` | Scores the saved replies again and writes the pages of [`results/`](../results/). It runs no model |
 
 `--only id,id` asks for those cases only.

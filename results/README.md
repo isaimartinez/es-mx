@@ -1,6 +1,6 @@
 # Results
 
-**Only Qwen3 4B has been measured so far.** Claude Haiku 5.5 comes next.
+**Only one model was measured: Qwen3 4B, local and free.** Claude Haiku 5.5 was planned too, and the owner decided not to pay for an API. So nothing here says what the layer does with a bigger model, or what it costs.
 
 **With Qwen3 4B, the layer helps where the reply has to be de usted, and nowhere else that can be told apart from chance.** In the appointments it passes 9 of 19 cases instead of 4. In Sinred's cases it passes 27 of 43 instead of 28, which says nothing by itself, but some of what it broke is clearly its own fault.
 
@@ -66,6 +66,7 @@ The cases and the scorer were committed before running any model, in `eb41d88`. 
 
 ## What this does not prove
 
+- **One small model is one small model.** A bigger one may already keep the usted, and then there would be little to gain. It may also not copy the examples.
 - **62 cases are few, and three tries are not many.** A gap of two or three cases says nothing. The one in the appointments is five, and it has one cause that can be read in the replies.
 - **Sinred's cases prove less.** Some rules of the layer come from the patterns that they use.
 - **The register is scored with word lists, and the layer looks for the same mistakes.** The lists were written apart, but by the same agent.
