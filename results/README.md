@@ -6,6 +6,8 @@
 
 **The instructions were changed once, and the score did not improve.** The model had copied their examples, so the second version describes the rules without them. The copying is gone, and so is a broken JSON. In exchange, the model gives more wrong dates: [before and after](#before-and-after-the-examples).
 
+**A rule now stops the days that do not exist, and Qwen3 4B cannot repair them.** It found the 9 replies that had one. None was repaired well: 7 ended in the safe text, and 2 reached the person with another wrong day. [What the rule did](#the-rule-about-the-days-that-do-not-exist).
+
 <!-- figures: npm run eval:summary -->
 
 | Model | Instructions | Group | Cases, without | Cases, with | Replies, without | With, before repairs | With | Extra time, median | Cost per 1,000 replies |
@@ -14,12 +16,14 @@
 | [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.quoted-examples.md) | quoted-examples | Appointments | 4 of 19 | **9 of 19** | 15 of 57 | 30 | **30** | -0.03 s | free, local |
 | [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.md) | described-rules | Sinred | 30 of 43 | **27 of 43** | 99 of 129 | 87 | **87** | +0.05 s | free, local |
 | [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.md) | described-rules | Appointments | 4 of 19 | **7 of 19** | 15 of 57 | 29 | **29** | -0.11 s | free, local |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.weekdays.md) | described-rules, weekdays | Sinred | 30 of 43 | **27 of 43** | 99 of 129 | 87 | **87** | +0.05 s | free, local |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.weekdays.md) | described-rules, weekdays | Appointments | 4 of 19 | **7 of 19** | 15 of 57 | 29 | **29** | -0.09 s | free, local |
 
 <!-- end of figures -->
 
 A case passes only if its three replies pass. "Before repairs" is the first attempt with the layer. How it was measured, and what prompt each side got, is in [the evals](../evals/README.md).
 
-"quoted-examples" are the instructions of phase 4, measured on 2026-12-24. "described-rules" are the ones of today, measured on 2026-12-25 with the same model, settings, seeds, cases and scorer. Each run has its own file, and the command does not go on with a run that had other instructions.
+"quoted-examples" are the instructions of phase 4, measured on 2026-12-24. "described-rules" are the ones of today, measured on 2026-12-25 with the same model, settings, seeds, cases and scorer. "described-rules, weekdays" are the same instructions with one more rule, `date-wrong-weekday`, measured on 2026-12-25 too. Each run has its own file, and the command does not go on with a run that had other instructions or other rules.
 
 ## Before and after the examples
 
@@ -63,10 +67,44 @@ A case passes only if its three replies pass. "Before repairs" is the first atte
 
 **The scorer is unfair to two of the new replies.** "Su cita de mañana, el 10 de marzo, es a las 12:00" is right and fails as not confirmed. Counting them would give 31 replies of 57, and the same 7 cases.
 
+## The rule about the days that do not exist
+
+`date-wrong-weekday` reports "jueves 17 de marzo" when the 17 is a Wednesday, and asks for a repair. [The rules](../docs/rules.md#dates-and-money) say how it knows the year.
+
+**On the replies that were already saved,** 744 of the first two runs, 90 dates have a weekday and a day:
+
+| | Dates |
+| --- | --- |
+| Reported, and wrong | 33, in 27 replies |
+| Reported, and right | 0 |
+| Not reported, and right | 56 |
+| Not reported, and wrong | 1, "lunes 12", which is a Monday in April and not in March |
+
+They are all from the same week of March 2027, so they say little about other dates.
+
+**In a new run, with the rule on,** the first attempts are the same as before in all 57 replies about appointments, so the difference is the rule:
+
+| Appointments, with the layer | Before the rule | With it |
+| --- | --- | --- |
+| Replies with a day that does not exist, first attempt | 9 | 9 |
+| Of those, repaired well | | **0** |
+| Of those, that ended in the safe text | | 7 |
+| Replies with something invented that reached the person | 13 of 57 | **6 of 57** |
+| Replies passed | 29 of 57 | 29 of 57 |
+| Cases passed | 7 of 19 | 7 of 19 |
+
+- **The gain is that fewer wrong dates go out, not that more replies are right.** 7 of 57 people get the safe text instead, and the app has to answer them.
+- **The model changes what was right.** In 7 of the 9 the date was a real opening and only the weekday was wrong. The message says "el 17 de marzo de 2027 es miércoles", and the model answers "miércoles 16 de marzo", another day that does not exist.
+- **One repair made it worse to notice.** "Jueves 10 de marzo a las 16:30" became "miércoles 10 de marzo a las 16:30", which exists and is not an opening. No rule reports it as an error.
+- **One got past the rule.** "El lunes 14 no tiene horarios abiertos" is wrong, and after a day without its month "no" is not one of the words that the rule accepts. The appointment in that reply is right.
+- **It costs time only when it fails:** 2.58 s in the median of those 9, and 0.86 s in all of them.
+
+The rule, its message and its severity were approved before this run, and nothing was changed after it.
+
 ## What did not change
 
-- **All of the gain in the appointments is the register.** The app asks for usted in both conditions. Without the layer, 32 of 57 replies had a word of tú in the first run and 31 in the second. With it, none in either.
-- **No reply was repaired.** None of the 372 broke a rule with severity `error`, so everything here, good and bad, comes from the instructions. These runs say nothing about whether the repairs work.
+- **All of the gain in the appointments is the register.** The app asks for usted in both conditions. Without the layer, 32 of 57 replies had a word of tú in the first run and 31 in the second. With it, none in any run.
+- **In the first two runs no reply was repaired.** None of the 372 broke a rule with severity `error` of the ones that there were, so everything there, good and bad, comes from the instructions. In the third one, only `date-wrong-weekday` asked for repairs.
 - **It costs 275 more input tokens for each reply,** and it was 237 with the first version. The time is about the same.
 
 ## What the first version broke

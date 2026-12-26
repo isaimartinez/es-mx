@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phases 1 to 4 are done, and the instructions were corrected after phase 4. Next is phase 5, in its own session.
+**Now:** phases 1 to 4 are done, the instructions were corrected after phase 4, and `check` has one more rule, for days that do not exist. Next is phase 5, in its own session.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -9,7 +9,7 @@
 | Question | Decision |
 | --- | --- |
 | Name | `es-mx` |
-| Rules | The 18 in [`rules.md`](rules.md). "Coger el teléfono" is a `warning`, and "conducir" passes |
+| Rules | The first 18 in [`rules.md`](rules.md). "Coger el teléfono" is a `warning`, and "conducir" passes |
 | Check digit of the CURP and the RFC | Left out until there is an official source for the formula. See [decision 9](decisions.md#9-the-curp-validator-is-written-from-scratch) |
 | `intents` in `understand` | Not returned. See [decision 4](decisions.md#4-changes-to-the-target-api) |
 
@@ -104,10 +104,21 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 - The instructions no longer have pieces of a reply, and a format that the person asks for wins. They were measured again with Qwen3 4B, all 62 cases, and [the results](../results/README.md#before-and-after-the-examples) have the before and after.
 - **It fixed the copying and did not improve the score.** The copied phrases went from 32, 12 and 7 replies to none, and the JSON with AAAA-MM-DD is right. The appointments went from 9 to 7 of 19 cases, and Sinred's stayed at 27 of 43.
-- **New problem: days that do not exist,** such as "jueves 17 de marzo", in 9 of 57 replies about appointments. Before there were none. No rule of `check` looks for them, and it can be done with code, because the date is in the reply.
+- **New problem: days that do not exist,** such as "jueves 17 de marzo", in 9 of 57 replies about appointments. Before there were none. The rule below was written for them.
 - Each version of the instructions has its own run in `results/`, with a name from `evals/instructions.ts`. The old replies are in `Qwen3-4B-Instruct-2507-4bit.quoted-examples.json`, unchanged.
 
 **Approved by the owner on 2026-12-25, as a native speaker:** the new text of `instructions` in `src/data/replies.ts`: the register, the dates, the prices, and the rule about the format that the person asks for. It replaces the one approved on 2026-12-24.
+
+### After phase 4: the rule about days that do not exist
+
+- **`date-wrong-weekday`,** an `error`, reports "jueves 17 de marzo" when the 17 is a Wednesday. The year comes from the reply, or from the full dates in the facts, the conversation and `now`. Without one, it does nothing. How it reads each date, and what it misses, is in [`rules.md`](rules.md#dates-and-money).
+- On the 744 saved replies it reported 33 dates, all wrong, and no right one. It missed one.
+- **It was measured again with Qwen3 4B, and the repairs do not work.** Of the 9 replies it stopped, 7 ended in the safe text and 2 in another wrong day. Wrong figures that reach the person go from 13 to 6 of 57, and the replies that pass stay at 29. See [the results](../results/README.md#the-rule-about-the-days-that-do-not-exist).
+- **Next, for the owner to decide:** in 7 of those 9 the date was in the facts and only the weekday was wrong. When that is so, the message could ask for that exact change. It is new Spanish to approve, and it has to be measured again.
+- Each version of the rules has its own run too, with a name from `evals/checks.ts`. Any change in `src/` needs a new one.
+- The rule was broken on purpose in about 40 ways. Each one made a test fail, except one that only saves time.
+
+**Approved by the owner on 2026-12-25:** the rule with severity `error`, dates without the month, its message in `src/data/messages.ts`, and the new run. The owner approved taking the year closest to a known date. It was then widened to eleven months ahead, because "viernes 1 de octubre", said in March and right, was reported.
 
 ### Details that are easy to lose
 
