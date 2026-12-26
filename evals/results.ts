@@ -5,7 +5,7 @@ import type { Run } from "./runner.ts";
 import { emptyPage, headline, nameOf, pageOf, withFigures } from "./summary.ts";
 
 export const RESULTS = new URL("../results/", import.meta.url);
-const fileOf = (run: Pick<Run, "model" | "instructions">, extension: string) =>
+const fileOf = (run: Pick<Run, "model" | "instructions" | "checks">, extension: string) =>
   new URL(`${nameOf(run)}.${extension}`, RESULTS);
 
 export function loadRuns(): Run[] {
@@ -22,6 +22,9 @@ export function earlierRun(runs: readonly Run[], run: Run): Run | undefined {
   if (!earlier) return undefined;
   if (earlier.instructions.sha256 !== run.instructions.sha256) {
     throw new Error(`${nameOf(run)} had other instructions. Give the new ones a name in evals/instructions.ts.`);
+  }
+  if (earlier.checks?.sha256 !== run.checks?.sha256) {
+    throw new Error(`${nameOf(run)} had other rules. Give the new ones a name in evals/checks.ts.`);
   }
   const conditions = ({ settings, maxAttempts }: Run) => JSON.stringify([settings, maxAttempts]);
   if (conditions(earlier) !== conditions(run)) {

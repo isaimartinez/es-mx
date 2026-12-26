@@ -11,6 +11,7 @@ import {
   loadSinred,
   plainSystem,
 } from "../evals/cases.ts";
+import { currentChecks, fingerprintOfCode, libraryCode } from "../evals/checks.ts";
 import { currentInstructions, fingerprintOf } from "../evals/instructions.ts";
 import { earlierRun, loadRuns, pages } from "../evals/results.ts";
 import { type Budget, type Run, runCases, type SavedReply, SEEDS, spentOn } from "../evals/runner.ts";
@@ -255,6 +256,30 @@ test("a run goes on only from one of the same model with the same instructions",
   assert.throws(() => earlierRun([old], runOf({ instructions: { name: "old", sha256: "2" } })), /other instructions/);
   assert.throws(() => earlierRun([old], runOf({ settings: { seed: 1 } })), /other settings/);
   assert.throws(() => earlierRun([old], runOf({ maxAttempts: 3 })), /other settings/);
+});
+
+test("a run never goes on with other rules, even with the same instructions", () => {
+  const before = runOf();
+  const checks = { name: "weekdays", sha256: "a" };
+  const now = runOf({ checks });
+  assert.deepEqual([nameOf(before), nameOf(now)], ["fake.old", "fake.old.weekdays"]);
+  assert.equal(earlierRun([before], now), undefined, "the one from before the rule is another run");
+  assert.equal(earlierRun([before, now], runOf({ checks })), now);
+  const changed = runOf({ checks: { ...checks, sha256: "b" } });
+  assert.throws(() => earlierRun([before, now], changed), /other rules/);
+  assert.match(headline([now], [visit]), /\| old, weekdays \|/);
+  assert.match(pageOf(now, [visit]), /\*\*Rules of the layer:\*\* `weekdays`/);
+  assert.doesNotMatch(pageOf(before, [visit]), /Rules of the layer/);
+});
+
+test("the fingerprint of the rules changes with any file of the library", () => {
+  const files = { "check/weekdays.ts": "1", "data/dates.ts": "2" };
+  const before = fingerprintOfCode(files);
+  assert.notEqual(fingerprintOfCode({ ...files, "data/dates.ts": "3" }), before);
+  assert.notEqual(fingerprintOfCode({ ...files, "check/new.ts": "" }), before);
+  assert.equal(fingerprintOfCode({ "data/dates.ts": "2", "check/weekdays.ts": "1" }), before);
+  assert.ok(Object.keys(libraryCode()).includes("check/weekdays.ts"));
+  assert.equal(currentChecks().sha256, fingerprintOfCode(libraryCode()));
 });
 
 test("two runs of a model are saved, shown and scored apart", () => {

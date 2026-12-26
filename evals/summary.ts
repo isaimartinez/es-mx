@@ -312,9 +312,9 @@ function failures(scores: Scores): string {
   return rows.length > 0 ? table(["Case", "Layer", "Failed", "Why", "One of the replies"], rows) : "None.";
 }
 
-/** The model and the instructions: two runs of the same model are two results. */
-export const nameOf = ({ model, instructions }: Pick<Run, "model" | "instructions">) =>
-  `${model.split("/").at(-1) ?? model}.${instructions.name}`;
+/** The model, the instructions and the rules: two runs of the same model are two results. */
+export const nameOf = ({ model, instructions, checks }: Pick<Run, "model" | "instructions" | "checks">) =>
+  [model.split("/").at(-1) ?? model, instructions.name, ...(checks ? [checks.name] : [])].join(".");
 
 /** One page for each run, written whole. */
 export function pageOf(run: Run, cases: readonly Case[]): string {
@@ -330,7 +330,7 @@ export function pageOf(run: Run, cases: readonly Case[]): string {
 Written by \`npm run eval:summary\` from [\`${nameOf(run)}.json\`](${nameOf(run)}.json), which has every reply. How it was measured is in [the evals](../evals/README.md), and what it means in [the summary](README.md).
 
 - **Run:** ${run.date}, with ${versions.join(", ")}
-- **Instructions of the layer:** \`${run.instructions.name}\`, with SHA-256 \`${run.instructions.sha256.slice(0, 12)}\`
+- **Instructions of the layer:** \`${run.instructions.name}\`, with SHA-256 \`${run.instructions.sha256.slice(0, 12)}\`${run.checks ? `\n- **Rules of the layer:** \`${run.checks.name}\`, with SHA-256 of the code \`${run.checks.sha256.slice(0, 12)}\`` : ""}
 - **Settings, the same in both conditions:** \`${JSON.stringify(run.settings)}\`
 - **Compared:** ${scores.complete.length} of ${cases.length} cases, three tries each. **Failed calls:** ${scores.failedCalls}
 ${run.price ? `- **Price:** $${run.price.input} per million input tokens and $${run.price.output} per million output tokens, [read on ${run.price.readOn}](${run.price.source})\n` : ""}
@@ -392,7 +392,7 @@ export function headline(runs: readonly Run[], cases: readonly Case[]): string {
       const extra = (cost.layer.latencyMs - cost.plain.latencyMs) / 1000;
       return [
         `[${run.model.split("/").at(-1)}](${nameOf(run)}.md)`,
-        run.instructions.name,
+        [run.instructions.name, ...(run.checks ? [run.checks.name] : [])].join(", "),
         name,
         `${plain.cases} of ${of}`,
         `**${layer.cases} of ${of}**`,
