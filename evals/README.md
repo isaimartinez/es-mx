@@ -15,6 +15,8 @@ The two groups are reported apart. Some rules of the layer come from the pattern
 
 Never part of `npm test`. Each command goes on where the last run stopped, and asks again only for the calls that failed.
 
+**Each version of the instructions has its own run.** Its name goes in the file, as in `Qwen3-4B-Instruct-2507-4bit.described-rules.json`. After changing `src/data/replies.ts`, give the new ones a name in [`instructions.ts`](instructions.ts): the next run starts from zero, and the old one stays to compare. Without a new name, the command stops instead of mixing them.
+
 | Command | What it does |
 | --- | --- |
 | `npm run eval -- qwen` | Qwen3 4B, local and free. It needs `mlx_lm.server`, or another server with the same API, at `EVAL_BASE_URL` (`http://127.0.0.1:8080/v1` by default) |
@@ -36,7 +38,7 @@ Never part of `npm test`. Each command goes on where the last run stopped, and a
 - **The app already asks for usted** in the appointments, explains the facts and says what to do. A developer would write that much without the layer, and leaving it out would make the layer look better than it is.
 - **Sinred's cases have no system prompt there.** Both providers always send one, so here they get "Eres un asistente útil." in both conditions.
 - **The layer has its default options,** except the register. It is usted in the appointments. In Sinred's cases it is `auto`, but six of them ask for a register in the message itself, so they get that one: [`cases.ts`](cases.ts) has the list.
-- **The instructions of the layer always ask for Spanish and for dates in words.** Cases about translation, or that ask for JSON, can get worse. That is part of what is measured.
+- **The instructions of the layer always ask for Spanish and for dates in words.** Since the second version, a format that the person asks for wins. Cases about translation, or that ask for JSON, can still get worse. That is part of what is measured.
 
 ## How a reply is scored
 

@@ -312,9 +312,11 @@ function failures(scores: Scores): string {
   return rows.length > 0 ? table(["Case", "Layer", "Failed", "Why", "One of the replies"], rows) : "None.";
 }
 
-export const nameOf = ({ model }: Pick<Run, "model">) => model.split("/").at(-1) ?? model;
+/** The model and the instructions: two runs of the same model are two results. */
+export const nameOf = ({ model, instructions }: Pick<Run, "model" | "instructions">) =>
+  `${model.split("/").at(-1) ?? model}.${instructions.name}`;
 
-/** One page for each model, written whole. */
+/** One page for each run, written whole. */
 export function pageOf(run: Run, cases: readonly Case[]): string {
   const scores = scoreRun(run, cases);
   const { better, worse } = changes(scores);
@@ -328,6 +330,7 @@ export function pageOf(run: Run, cases: readonly Case[]): string {
 Written by \`npm run eval:summary\` from [\`${nameOf(run)}.json\`](${nameOf(run)}.json), which has every reply. How it was measured is in [the evals](../evals/README.md), and what it means in [the summary](README.md).
 
 - **Run:** ${run.date}, with ${versions.join(", ")}
+- **Instructions of the layer:** \`${run.instructions.name}\`, with SHA-256 \`${run.instructions.sha256.slice(0, 12)}\`
 - **Settings, the same in both conditions:** \`${JSON.stringify(run.settings)}\`
 - **Compared:** ${scores.complete.length} of ${cases.length} cases, three tries each. **Failed calls:** ${scores.failedCalls}
 ${run.price ? `- **Price:** $${run.price.input} per million input tokens and $${run.price.output} per million output tokens, [read on ${run.price.readOn}](${run.price.source})\n` : ""}
@@ -388,7 +391,8 @@ export function headline(runs: readonly Run[], cases: readonly Case[]): string {
       const cost = costFigures(scores, run.price, group);
       const extra = (cost.layer.latencyMs - cost.plain.latencyMs) / 1000;
       return [
-        `[${nameOf(run)}](${nameOf(run)}.md)`,
+        `[${run.model.split("/").at(-1)}](${nameOf(run)}.md)`,
+        run.instructions.name,
         name,
         `${plain.cases} of ${of}`,
         `**${layer.cases} of ${of}**`,
@@ -404,7 +408,16 @@ export function headline(runs: readonly Run[], cases: readonly Case[]): string {
   });
   return table(
     [
-      ...["Model", "Group", "Cases, without", "Cases, with", "Replies, without", "With, before repairs", "With"],
+      ...[
+        "Model",
+        "Instructions",
+        "Group",
+        "Cases, without",
+        "Cases, with",
+        "Replies, without",
+        "With, before repairs",
+        "With",
+      ],
       ...["Extra time, median", "Cost per 1,000 replies"],
     ],
     rows,

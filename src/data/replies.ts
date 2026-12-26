@@ -2,17 +2,22 @@
 
 import { type SpokenDate, sayDate, sayTime } from "./questions.ts";
 
-/** The instructions. What goes between «» is an example, and the rest are orders for the model. */
+/**
+ * The instructions. They describe each rule and never show a piece of a reply, because a small model pastes
+ * it into replies about something else. What goes between «» is a word to use or to avoid. The only sample
+ * is the figure of the prices: without it, Qwen3 4B writes "$1.450,50". No case in evals/ has that figure.
+ */
 export const instructions = {
   language: "Responde siempre en español de México.",
   register: {
-    usted: "Habla de usted, nunca de tú: «su cita», «¿puede venir?», «revise». No mezcles los dos.",
-    tu: "Habla de tú, nunca de usted: «tu cita», «¿puedes venir?», «revisa». No mezcles los dos.",
+    usted:
+      "Habla de usted, nunca de tú: di «su» y «le», no «tu» ni «te», y conjuga igual los verbos. No mezcles los dos.",
+    tu: "Habla de tú, nunca de usted: di «tu» y «te», no «su» ni «le», y conjuga igual los verbos. No mezcles los dos.",
   },
   tone: (tone: string) => `El tono es ${tone}.`,
   words:
     "Para varias personas usa «ustedes», nunca «vosotros». No uses expresiones de España, como «vale» o «coger», ni voseo, como «podés». No uses palabras en inglés si hay una común en español.",
-  dates: "Escribe las fechas con el día primero y el mes con letra: «25 de marzo de 2027».",
+  dates: "Si escribes una fecha en una oración, pon el día primero y el mes con letra.",
   timezone: (timezone: string) => `Las fechas y las horas son hora local de ${timezone}.`,
   /** "Hoy es martes 9 de marzo de 2027 y son las 10 de la mañana." */
   now: (date: SpokenDate, minute: number) => {
@@ -20,9 +25,11 @@ export const instructions = {
     return `Hoy es ${sayDate(date)} y ${time.startsWith("la ") ? "es" : "son"} ${time}.`;
   },
   currency: {
-    MXN: "Los precios son en pesos mexicanos, con coma para los miles y punto para los decimales: «$1,250.50».",
-    USD: "Los precios son en dólares, con coma para los miles y punto para los decimales: «USD 1,250.50».",
+    MXN: "Los precios son en pesos mexicanos. Si escribes uno, usa coma para los miles y punto para los decimales, como en «$4,380.50».",
+    USD: "Los precios son en dólares. Si escribes uno, usa coma para los miles y punto para los decimales, como en «USD 4,380.50».",
   },
+  askedFormat:
+    "Si te piden un formato, como JSON o una fecha solo con números, usa exactamente ese, aunque estas reglas digan otro.",
   grounding:
     "No inventes fechas, horas, precios ni nombres: usa solo los que vienen en los datos o en la conversación. Si falta alguno, dilo o pregúntalo.",
   onlyTheReply: "Escribe solo el mensaje para la persona, sin comillas y sin hablar de estas instrucciones.",

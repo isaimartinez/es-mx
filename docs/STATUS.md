@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phases 1 to 4 are done. Next is phase 5, in its own session.
+**Now:** phases 1 to 4 are done, and the instructions were corrected after phase 4. Next is phase 5, in its own session.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -95,10 +95,19 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 **What Qwen3 4B showed:**
 
 - The layer fixes the register, and that is all of its gain. It repaired nothing.
-- **The model copies the examples in the instructions,** above all «25 de marzo de 2027». It is a problem of `src/data/replies.ts`, reported in [the results](../results/README.md#what-it-broke) and not changed here, because a fix made after seeing the score has to be measured again.
+- **The model copies the examples in the instructions,** above all «25 de marzo de 2027». It is a problem of `src/data/replies.ts`, reported in [the results](../results/README.md#what-the-first-version-broke) and not changed in that phase, because a fix made after seeing the score has to be measured again.
 - Asking for dates in words breaks a JSON that needs AAAA-MM-DD.
 
 **For the owner to judge, as a native speaker:** the Spanish of the new cases in `evals/cases/appointments.json`, the word lists in `evals/cases/patterns.ts`, and if "Su cita será el jueves" does take the appointment as made.
+
+### After phase 4: the instructions without examples
+
+- The instructions no longer have pieces of a reply, and a format that the person asks for wins. They were measured again with Qwen3 4B, all 62 cases, and [the results](../results/README.md#before-and-after-the-examples) have the before and after.
+- **It fixed the copying and did not improve the score.** The copied phrases went from 32, 12 and 7 replies to none, and the JSON with AAAA-MM-DD is right. The appointments went from 9 to 7 of 19 cases, and Sinred's stayed at 27 of 43.
+- **New problem: days that do not exist,** such as "jueves 17 de marzo", in 9 of 57 replies about appointments. Before there were none. No rule of `check` looks for them, and it can be done with code, because the date is in the reply.
+- Each version of the instructions has its own run in `results/`, with a name from `evals/instructions.ts`. The old replies are in `Qwen3-4B-Instruct-2507-4bit.quoted-examples.json`, unchanged.
+
+**Approved by the owner on 2026-12-25, as a native speaker:** the new text of `instructions` in `src/data/replies.ts`: the register, the dates, the prices, and the rule about the format that the person asks for. It replaces the one approved on 2026-12-24.
 
 ### Details that are easy to lose
 

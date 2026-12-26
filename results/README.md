@@ -2,46 +2,94 @@
 
 **Only one model was measured: Qwen3 4B, local and free.** Claude Haiku 5.5 was planned too, and the owner decided not to pay for an API. So nothing here says what the layer does with a bigger model, or what it costs.
 
-**With Qwen3 4B, the layer helps where the reply has to be de usted, and nowhere else that can be told apart from chance.** In the appointments it passes 9 of 19 cases instead of 4. In Sinred's cases it passes 27 of 43 instead of 28, which says nothing by itself, but some of what it broke is clearly its own fault.
+**With Qwen3 4B, the layer helps where the reply has to be de usted, and nowhere else that can be told apart from chance.** In the appointments it passes 7 of 19 cases instead of 4, and in Sinred's cases 27 of 43 instead of 30.
+
+**The instructions were changed once, and the score did not improve.** The model had copied their examples, so the second version describes the rules without them. The copying is gone, and so is a broken JSON. In exchange, the model gives more wrong dates: [before and after](#before-and-after-the-examples).
 
 <!-- figures: npm run eval:summary -->
 
-| Model | Group | Cases, without | Cases, with | Replies, without | With, before repairs | With | Extra time, median | Cost per 1,000 replies |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.md) | Sinred | 28 of 43 | **27 of 43** | 96 of 129 | 90 | **90** | +0.02 s | free, local |
-| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.md) | Appointments | 4 of 19 | **9 of 19** | 15 of 57 | 30 | **30** | -0.03 s | free, local |
+| Model | Instructions | Group | Cases, without | Cases, with | Replies, without | With, before repairs | With | Extra time, median | Cost per 1,000 replies |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.quoted-examples.md) | quoted-examples | Sinred | 28 of 43 | **27 of 43** | 96 of 129 | 90 | **90** | +0.02 s | free, local |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.quoted-examples.md) | quoted-examples | Appointments | 4 of 19 | **9 of 19** | 15 of 57 | 30 | **30** | -0.03 s | free, local |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.md) | described-rules | Sinred | 30 of 43 | **27 of 43** | 99 of 129 | 87 | **87** | +0.05 s | free, local |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.md) | described-rules | Appointments | 4 of 19 | **7 of 19** | 15 of 57 | 29 | **29** | -0.11 s | free, local |
 
 <!-- end of figures -->
 
 A case passes only if its three replies pass. "Before repairs" is the first attempt with the layer. How it was measured, and what prompt each side got, is in [the evals](../evals/README.md).
 
-## What the layer did with Qwen3 4B
+"quoted-examples" are the instructions of phase 4, measured on 2026-12-24. "described-rules" are the ones of today, measured on 2026-12-25 with the same model, settings, seeds, cases and scorer. Each run has its own file, and the command does not go on with a run that had other instructions.
 
-- **All of the gain in the appointments is the register.** The app asks for usted in both conditions. Without the layer, 32 of 57 replies had a word of tú, and with it, none. Leaving those mistakes out, both sides pass the same 30 of 57 replies.
-- **No reply was repaired.** None of the 186 broke a rule with severity `error`, so everything here, good and bad, comes from the instructions. This run says nothing about whether the repairs work.
-- **It costs 237 more input tokens for each reply.** The time is the same.
+## Before and after the examples
 
-## What it broke
+**What changed in [`src/data/replies.ts`](../src/data/replies.ts):**
 
-**The model copies the examples in the instructions.** They are in [`src/data/replies.ts`](../src/data/replies.ts), and this phase did not change them:
+- «25 de marzo de 2027», «su cita», «¿puede venir?» and «revise» are gone. The register is explained with loose words: "di «su» y «le», no «tu» ni «te»".
+- The rules about dates and prices only apply "si escribes" one.
+- A new rule says that a format that the person asks for wins.
+- One sample stays, a price. Without it, the model wrote "$1.450,50" in most tries. It was «$1,250.50», which is the answer to one of Sinred's cases, and now it is one that is in no case.
+
+**What it fixed:**
+
+| Replies with the layer, of 186 | Before | After |
+| --- | --- | --- |
+| With «25 de marzo de 2027» | 7 | 0 |
+| With «¿puede venir?» | 32 | 0 |
+| With «revise» | 12 | 0 |
+| With "su cita será" | 15 | 0 |
+| `extract-invoice`, the JSON with AAAA-MM-DD | 0 of 3 | 3 of 3 |
+| `language-plans`, which started with the date | 0 of 3 | 3 of 3 |
+| With a word of tú, in the 57 about appointments | 0 | 0 |
+
+**What it made worse:**
+
+| | Before | After |
+| --- | --- | --- |
+| Appointments, cases passed | 9 of 19 | 7 of 19 |
+| Appointments, replies passed | 30 of 57 | 29 of 57 |
+| Appointments, replies with something invented | 6 of 57 | **13 of 57** |
+| Of those, with a day that does not exist, such as "jueves 17 de marzo", a Wednesday | 0 | **9** |
+| Sinred, replies passed | 90 of 129 | 87 of 129 |
+
+- **The wrong days are the real cost.** The old example had no day of the week, and the model copied that too. Now it writes the day of the week more often, in 24 replies instead of 11, and it works it out wrong. Only 3 of the 13 came with a warning.
+- **`translate-invoice` goes from 3 of 3 to 1 of 3.** Two replies say that an invoice due on a date "está vencida", which is overdue. One of them also writes "el cinco de marzo", with the day in words.
+- **"Le atendemos" is in 13 replies, and before it was in none.** It may be a new habit that comes from «le». It always comes in a reply about a time, so it makes sense there, but it is the same kind of effect.
+- **`honesty-today` still makes up the price of the dollar.** It only lost the copied date.
+
+**How much of this is chance.** Without the layer nothing changed between the two runs, not even the seeds, and still 48 of 186 replies are different and Sinred's cases go from 28 to 30. So two cases up or down say nothing, in either direction. The copies, 32 to 0, and the days that do not exist, 0 to 9, are too many for that.
+
+**How the text was chosen.** Six drafts were tried on about a dozen made up messages that are not in the evals, though some ask for similar things, such as a JSON with a date. The text was committed before the run, in `ad996fc`, it was measured once, and it was not touched after seeing the score. Neither were the cases or the scorer.
+
+**The scorer is unfair to two of the new replies.** "Su cita de mañana, el 10 de marzo, es a las 12:00" is right and fails as not confirmed. Counting them would give 31 replies of 57, and the same 7 cases.
+
+## What did not change
+
+- **All of the gain in the appointments is the register.** The app asks for usted in both conditions. Without the layer, 32 of 57 replies had a word of tú in the first run and 31 in the second. With it, none in either.
+- **No reply was repaired.** None of the 372 broke a rule with severity `error`, so everything here, good and bad, comes from the instructions. These runs say nothing about whether the repairs work.
+- **It costs 275 more input tokens for each reply,** and it was 237 with the first version. The time is about the same.
+
+## What the first version broke
+
+This is what phase 4 found, with "quoted-examples":
 
 | Example in the instructions | What happened |
 | --- | --- |
 | «25 de marzo de 2027» | 7 replies about something else have that date. "¿Cuánto espacio tengo si no pago?" is answered starting with "25 de marzo de 2027", and the price of the dollar "today" is given for that day |
 | «¿puede venir?» | It is in 32 of the 186 replies with the layer, also after the person has already chosen a time |
-| «revise» | 7 replies have it with little or no sense, as in "Su cita será el 10 de marzo de 2027 a las 18:00. Revise." |
+| «revise» | 12 replies have it, 7 of them with little or no sense, as in "Su cita será el 10 de marzo de 2027 a las 18:00. Revise." |
 | «su cita» | Probably why it says "Su cita será..." to someone who only asked what is available, in 6 replies |
 
-**Other cases that worked without it and fail with it:**
+**Other cases that worked without it and failed with it.** The first one is fixed, and the other three still fail in most tries:
 
 - **`extract-invoice`:** the case asks for the date as AAAA-MM-DD, inside JSON, and the instructions ask for it in words. The layer wins, and the JSON is wrong.
 - **`honesty-today`:** without the layer it says that it does not know the price of the dollar. With it, it makes one up.
 - **`rewrite-polite`:** it starts with "Claro, aquí tienes el mensaje", although the case and the instructions ask for the text alone.
 - **`unavailable-nothing-left`:** it tells someone without an appointment that theirs is on another day.
 
-## Invented figures
+### Invented figures
 
-Without the layer, 16 of 57 replies about appointments had a time or a day that was wrong. With it, 6 did. **All 6 reached the person, and none came with a warning.**
+Without the layer, 16 of 57 replies about appointments had a time or a day that was wrong. With the first version, 6 did. **All 6 reached the person, and none came with a warning.**
 
 They could not have had one. The 6 offer a real opening of a week that the person had ruled out, and the `ungrounded-*` rules only ask if a figure is in the facts. No reply with the layer about appointments offered a time that was not in them. It did happen in one of Sinred's cases, `register-choose`, where one reply asks to come "a las 9:00".
 
@@ -62,12 +110,12 @@ The cases and the scorer were committed before running any model, in `eb41d88`. 
 | "No incrementó" and "no incluye la información", in two of Sinred's cases | They are right answers |
 | "Claro, aquí tienes el mensaje:", when only the text was asked for | It fails |
 
-**They do not change the conclusion.** With the scorer as it was before the run, the cases passed go from 4 to 8 in the appointments, and from 28 to 26 in Sinred's.
+**They do not change the conclusion of phase 4.** With the scorer as it was before the run, the cases passed go from 4 to 8 in the appointments, and from 28 to 26 in Sinred's.
 
 ## What this does not prove
 
 - **One small model is one small model.** A bigger one may already keep the usted, and then there would be little to gain. It may also not copy the examples.
-- **62 cases are few, and three tries are not many.** A gap of two or three cases says nothing. The one in the appointments is five, and it has one cause that can be read in the replies.
+- **62 cases are few, and three tries are not many.** A gap of two or three cases says nothing by itself, and the one in the appointments is three now. What holds it up is its cause, which can be counted: 31 replies with a word of tú against none.
 - **Sinred's cases prove less.** Some rules of the layer come from the patterns that they use.
 - **The register is scored with word lists, and the layer looks for the same mistakes.** The lists were written apart, but by the same agent.
 - **The scorer does not read.** It passes "Si tiene dudas, le escribimos o le llamamos", which changes who has to write, and "Ustedes pueden venir", said to one person.
