@@ -1,6 +1,6 @@
 # Rules
 
-The first list, approved by the owner on 2026-12-23. All the examples are fictional. The code is in `src/check/`, the word lists in `src/data/`, and `tests/docs.test.ts` runs every example of these tables.
+The first list, approved by the owner on 2026-12-23, and `date-wrong-weekday`, approved on 2026-12-25. All the examples are fictional. The code is in `src/check/`, the word lists in `src/data/`, and `tests/docs.test.ts` runs every example of these tables.
 
 **Severity.** An `error` triggers a repair. A `warning` is reported and changes nothing.
 
@@ -77,9 +77,15 @@ The first list, approved by the owner on 2026-12-23. All the examples are fictio
 | --- | --- | --- | --- |
 | `date-month-first` | error | "Su cita es el 03/25/2027." <br> "Vence el 12/31/2026." | "Su cita es el 25/03/2027." <br> "Vence el 31 de diciembre de 2026." |
 | `date-ambiguous` | warning | "Su cita es el 03/04/2027." <br> "Nos vemos el 5/6." | "Su cita es el 3 de abril de 2027." <br> "Nos vemos el 15/6." |
+| `date-wrong-weekday` | error | "Su cita es el jueves 17 de marzo de 2027." <br> "Lunes, 1 de enero de 2027: cerrado." | "Su cita es el miércoles 17 de marzo de 2027." <br> "Su cita es el jueves 17 de marzo." |
 | `money-usd` | error | "La consulta cuesta USD 600." <br> "Son 600 dólares." | "La consulta cuesta $600." <br> "Son 600 pesos." |
 | `number-format` | error | "El total es $1.250,50." <br> "Son 12.500,00 pesos." | "El total es $1,250.50." <br> "Pesa 2.5 kg." |
 
+- **`date-wrong-weekday` needs the year.** If the reply does not say it, the year comes from the full dates in the facts and in the conversation, and in `reply` also from `now`. The date can be up to half a year before one of them, or eleven months after. If there is none, or if one of the possible years fits, it does nothing.
+- "Jueves 17", without the month, is reported only if no 17 up to a month away from a known date is a Thursday. After the number there has to be the end of a phrase, another weekday, or "a las", "es" or "está", because "el jueves 2 horarios" says how many.
+- It says that the weekday and the date do not go together, not which one is wrong. A repair can fix the wrong one, and then the date exists and is still not the right one.
+- `date-wrong-weekday` does not catch a weekday after the date, as in "17 de marzo, jueves", one before a date in digits, as in "jueves 17/03/2027", nor "jueves 17: cerrado" or "el lunes 14 no tiene horarios". A day that no month has, such as "31 de abril", is not reported either.
+- It does report "El jueves 17 de marzo no existe", said to correct somebody, and a wrong weekday that comes from the facts. If the only full date it knows is an old one, such as a birthday, it takes the year from there.
 - `money-usd` stays quiet if the dollars were in the message or in the facts, or if the `currency` of the layer is `"USD"`.
 - "Son 2.500 pesos" is not caught. It could be a decimal, and a rule cannot tell. "$600,50" and "$1.250.500" are not caught either.
 - Without a year, "5/6" is a date only after a word such as "el" or "jueves". "Tome 1/2 tableta" and "120/80" pass.

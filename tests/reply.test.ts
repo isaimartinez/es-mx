@@ -263,6 +263,20 @@ test("now reaches the instructions in the time zone of the layer, and today coun
   assert.match(mexico.requests[0]?.system ?? "", /Hoy es miércoles 10 de marzo de 2027 y son las 12:30 de la noche\./);
 });
 
+test("a weekday that does not match its date is repaired, with the year of now", async () => {
+  const now = new Date("2027-03-09T16:00Z");
+  const wrong = "Le atendemos el jueves 17 de marzo a las 18:00. ¿Desea confirmar?";
+  const right = wrong.replace("jueves", "miércoles");
+  const { provider, requests } = fake(wrong, right);
+  const result = await layerWith(provider).reply(asked, { now });
+  assert.deepEqual([result.text, result.repaired], [right, true]);
+  assert.match(requests[1]?.messages.at(-1)?.content ?? "", /el 17 de marzo de 2027 es miércoles/);
+
+  // Without now and without facts, nobody knows the year.
+  const unknown = fake(wrong);
+  assert.equal((await layerWith(unknown.provider).reply(asked)).text, wrong);
+});
+
 test("the system messages of the app go first, in the instructions, and count as known", async () => {
   const system: Message = { role: "system", content: "Atiendes el consultorio de la doctora Ficticia." };
   const { provider, requests } = fake("La atiende la doctora Ficticia.");

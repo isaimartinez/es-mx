@@ -284,6 +284,138 @@ describe("date-ambiguous", () => {
   ]);
 });
 
+describe("date-wrong-weekday", () => {
+  // With the year, the calendar is enough.
+  points("date-wrong-weekday", [
+    ["Su cita es el jueves 17 de marzo de 2027.", "jueves 17 de marzo de 2027"],
+    ["Lunes, 1 de enero de 2027: cerrado.", "Lunes, 1 de enero de 2027"],
+    ["Nos vemos el miercoles 18 de marzo de 2027.", "miercoles 18 de marzo de 2027"],
+    ["Es el martes 29 de febrero de 2028 o el lunes 29 de febrero de 2028.", "lunes 29 de febrero de 2028"],
+    // False positives
+    ["Su cita es el miércoles 17 de marzo de 2027."],
+    ["Viernes, 1 de enero de 2027: cerrado."],
+    ["El aviso dice «jueves 17 de marzo de 2027»."],
+    // Nothing says the year or the month
+    ["Su cita es el jueves 17 de marzo."],
+    ["Su cita es el jueves 17."],
+    // The day itself does not exist, so it has no weekday
+    ["Vence el jueves 31 de abril de 2027."],
+  ]);
+
+  // Tuesday, March 9, 2027
+  const today = { facts: { today: "2027-03-09" } };
+  points(
+    "date-wrong-weekday",
+    [
+      ["Su cita es el jueves 17 de marzo.", "jueves 17 de marzo"],
+      ["Tengo el lunes 11 de marzo y el martes 12 de marzo.", "lunes 11 de marzo", "martes 12 de marzo"],
+      ["Fue el miércoles 7 de enero.", "miércoles 7 de enero"],
+      ["Su cita es el 17 de marzo, miércoles."],
+      ["Su cita es el miércoles 17 de marzo."],
+      ["Queda para el viernes 11 de junio."],
+      ["Hay lugar el viernes 9 de abril."],
+      // An address: 5 de Mayo is a street
+      ["Lo esperamos el jueves, 5 de Mayo 120, Centro."],
+      ["Lo esperamos el jueves 6 de Mayo."],
+      ["Lo esperamos el jueves 5 de Mayo.", "jueves 5 de Mayo"],
+      // Up to eleven months ahead, and half a year back: October 1 is a Friday in 2027 and a Thursday in 2026
+      ["Queda para el viernes 1 de octubre."],
+      ["Fue el jueves 1 de octubre."],
+      ["Queda para el lunes 1 de octubre.", "lunes 1 de octubre"],
+      ["Queda para el jueves 20 de agosto.", "jueves 20 de agosto"],
+      ["Queda para el domingo 20 de agosto.", "domingo 20 de agosto"],
+      // March 10 was a Tuesday in 2026, and nobody talks about that one
+      ["Mañana es martes 10 de marzo.", "martes 10 de marzo"],
+      // Nor about March 8 of 2028, a Wednesday: it was yesterday
+      ["Fue el lunes 8 de marzo."],
+      ["Fue el miércoles 8 de marzo.", "miércoles 8 de marzo"],
+    ],
+    today,
+  );
+
+  // Without the month, it has to be wrong in every month around.
+  points(
+    "date-wrong-weekday",
+    [
+      ["Su atención será el lunes 16 a las 09:00 o a las 12:00.", "lunes 16"],
+      ["Hay lugar el jueves 17.", "jueves 17"],
+      ["¿Le queda el jueves 17?", "jueves 17"],
+      ["Puede ser el jueves 17 o el lunes 16, a las 18:00.", "jueves 17", "lunes 16"],
+      ["Abrimos del jueves 17 al viernes 19.", "jueves 17"],
+      ["El jueves 17 está cerrado.", "jueves 17"],
+      ["Tengo un lugar (el jueves 17).", "jueves 17"],
+      // April 13 is a Tuesday, and more than a month away
+      ["Hay lugar el martes 13.", "martes 13"],
+      ["El jueves 17 es día hábil.", "jueves 17"],
+      ["Tengo el jueves 17 a la 1:00.", "jueves 17"],
+      ["Tengo el jueves 17 y el lunes 16.", "jueves 17", "lunes 16"],
+      ["Hay lugar el jueves 17", "jueves 17"],
+      ["Hay lugar el jueves 17\nTraiga su receta.", "jueves 17"],
+      // False positives
+      ["Hay lugar el miércoles 17."],
+      ["Hay lugar el viernes 9."],
+      ["El lunes 15 está cerrado."],
+      // A number that is not the day
+      ["El jueves 17 personas confirmaron."],
+      ["El jueves 17 especialistas dan consulta."],
+      ["Tengo el lunes 3 horarios libres."],
+      ["El jueves 2 de los doctores no vienen."],
+      ["Lunes 10-14, martes 9 a 13."],
+      ["Lunes 10 – 14."],
+      ["El lunes 4, 5 o 6 de la tarde."],
+      ["El lunes 5 y media."],
+      ["El lunes 5 por la tarde."],
+      ["El lunes 4 o 5 pacientes."],
+    ],
+    today,
+  );
+
+  test("the year is one that puts the date near one that is known", () => {
+    const found = (text: string, options: CheckOptions) => foundBy("date-wrong-weekday", text, options);
+    // January 7 is a Thursday in 2027, and a Wednesday in 2026.
+    const december = { input: "2026-12-28" };
+    assert.deepEqual(found("Queda el jueves 7 de enero.", december), []);
+    assert.deepEqual(found("Queda el miércoles 7 de enero.", december), ["miércoles 7 de enero"]);
+    // November 20 is a Friday in 2026, and a Saturday in 2027: it can be the last one or the next one.
+    const january = { input: "2027-01-04" };
+    assert.deepEqual(found("Vino el viernes 20 de noviembre.", january), []);
+    assert.deepEqual(found("Queda el sábado 20 de noviembre.", january), []);
+    assert.deepEqual(found("Vino el lunes 20 de noviembre.", january), ["lunes 20 de noviembre"]);
+  });
+
+  test("without the month, it can be the one before, and only if it exists", () => {
+    const found = (text: string, input: string) => foundBy("date-wrong-weekday", text, { input });
+    assert.deepEqual(found("Vino el viernes 9.", "2027-05-04"), []);
+    // There is no April 31, and May 1 is a Saturday
+    assert.deepEqual(found("Queda el sábado 31.", "2027-04-20"), ["sábado 31"]);
+  });
+
+  test("with dates of two years, it is enough that one fits", () => {
+    const options = { facts: { today: "2027-03-09", lastVisit: "2026-03-05" } };
+    assert.deepEqual(foundBy("date-wrong-weekday", "Vino el jueves 5 de marzo.", options), []);
+    assert.deepEqual(foundBy("date-wrong-weekday", "Queda el viernes 5 de marzo.", options), []);
+    assert.deepEqual(foundBy("date-wrong-weekday", "Queda el lunes 5 de marzo.", options), ["lunes 5 de marzo"]);
+  });
+
+  test("a date without its year, or that does not exist, gives no year", () => {
+    for (const input of ["el 9 de marzo", "2027-02-31", "mi folio es 2027"]) {
+      assert.deepEqual(foundBy("date-wrong-weekday", "Queda el jueves 17 de marzo.", { input }), [], input);
+    }
+  });
+
+  test("the message says what day it is, with the year that it used", () => {
+    const messageOf = (text: string) => findingsOf("date-wrong-weekday", text, today)[0]?.message;
+    assert.equal(
+      messageOf("Su cita es el jueves 17 de marzo."),
+      "«jueves 17 de marzo» no existe: el 17 de marzo de 2027 es miércoles. Revisa cuál de los dos está mal, el día de la semana o la fecha.",
+    );
+    assert.match(
+      messageOf("Hay lugar el lunes 16.") ?? "",
+      /^«lunes 16» no existe: el 16 de marzo de 2027 es martes\./,
+    );
+  });
+});
+
 describe("money-usd", () => {
   points("money-usd", [
     ["La consulta cuesta USD 600.", "USD 600"],

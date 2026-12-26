@@ -1,6 +1,7 @@
 // Asks for the same reply with the layer and without it, one call at a time, and keeps everything.
 import { type Attempt, createLayer, type Finding, type Provider, type Tokens } from "../src/index.ts";
 import { type Case, contextOf, layerOptionsOf, messagesOf, plainSystem, turnsOf } from "./cases.ts";
+import type { Checks } from "./checks.ts";
 import type { Instructions } from "./instructions.ts";
 
 /** Fixed, so that a second run can be compared. Claude does not take a seed: there they only count the tries. */
@@ -42,6 +43,8 @@ export type Run = {
   maxAttempts: number;
   /** The ones of the layer. A run never goes on with other ones. */
   instructions: Instructions;
+  /** The rules of the layer. The runs from before `date-wrong-weekday` do not have it. */
+  checks?: Checks;
   versions: Record<string, string>;
   /** Only for a model that costs money. */
   price?: Price;

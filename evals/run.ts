@@ -11,6 +11,7 @@ import type { Provider } from "../src/index.ts";
 import { anthropic } from "../src/providers/anthropic.ts";
 import { openaiCompatible } from "../src/providers/openai-compatible.ts";
 import { loadCases } from "./cases.ts";
+import { currentChecks } from "./checks.ts";
 import { currentInstructions } from "./instructions.ts";
 import { earlierRun, loadRuns, saveRun, writePages } from "./results.ts";
 import { type Budget, failed, type Price, type Run, runCases, SEEDS, spentOn } from "./runner.ts";
@@ -122,6 +123,7 @@ const run: Run = {
   date: new Date().toLocaleDateString("sv"),
   maxAttempts: 2,
   instructions: currentInstructions(),
+  checks: currentChecks(),
   ...about,
   replies: [],
 };

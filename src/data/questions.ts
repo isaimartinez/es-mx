@@ -14,6 +14,9 @@ const dayAndMonth = ({ day, month, year }: SpokenDate) =>
 /** "jueves 11 de marzo" */
 export const sayDate = (date: SpokenDate) => `${weekdays[date.weekday]} ${dayAndMonth(date)}`;
 
+/** "el 17 de marzo de 2027 es miércoles" */
+export const sayWeekday = (date: SpokenDate) => `el ${dayAndMonth(date)} es ${weekdays[date.weekday]}`;
+
 /** "las 5:30 de la tarde". `minute` counts from midnight, and 24:00 is the end of the day. */
 export function sayTime(minute: number): string {
   const hour = Math.floor(minute / 60) % 24;

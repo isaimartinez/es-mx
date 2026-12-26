@@ -75,6 +75,7 @@ A reply with two rules counts in both. "Was fine already" passed the scorer befo
 
 | Rule | Severity | Replies without the layer | Replies with it |
 | --- | --- | --- | --- |
+| `date-wrong-weekday` | error | 9 | 9 |
 | `register-tu-in-usted` | error | 30 | 0 |
 | `register-tu-in-usted` | warning | 2 | 0 |
 | `ungrounded-date` | warning | 2 | 2 |

@@ -21,6 +21,8 @@ export const messages = {
   "english-word": (found, hint) => `«${found}» está en inglés.${instead(hint)}`,
   "date-month-first": (found) => `«${found}» tiene el mes primero. En México va primero el día.`,
   "date-ambiguous": (found) => `«${found}» se puede leer de dos maneras. Escribe el mes con letra.`,
+  "date-wrong-weekday": (found, hint) =>
+    `«${found}» no existe: ${hint}. Revisa cuál de los dos está mal, el día de la semana o la fecha.`,
   "money-usd": (found) => `«${found}» está en dólares, y nadie habló de dólares.`,
   "number-format": (found, hint) => `«${found}» usa el formato de otros países. En México se escribe «${hint}».`,
   "ungrounded-number": (found) => `«${found}» no aparece en los datos ni en la conversación.`,

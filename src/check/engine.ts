@@ -6,6 +6,7 @@ import { registerRules } from "./register.ts";
 import { rioplatenseRules } from "./rioplatense.ts";
 import { spainRules } from "./spain.ts";
 import { compose, hideForeignText } from "./text.ts";
+import { weekdayRules } from "./weekdays.ts";
 
 export type Register = "usted" | "tu" | "auto";
 /** What the prices are in. With "USD", an amount in dollars is not a mistake. */
@@ -61,6 +62,7 @@ export const rules: readonly Rule[] = [
   ...rioplatenseRules,
   ...englishRules,
   ...formatRules,
+  ...weekdayRules,
   ...ungroundedRules,
 ];
 

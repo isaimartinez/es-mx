@@ -144,7 +144,7 @@ All of it is implemented and tested.
 - `latencyMs` is the call to the provider, with its own retries. The checks are not in it.
 - The `ungrounded-*` rules compare the reply with the facts and the whole conversation, with what the assistant and the app said too. A figure that the assistant invented before counts as known.
 - In `auto`, the register comes from closed lists: those of `check`, and `informalAsks` and `formalAsks` in `src/data/register.ts`. With signs of both, or of none, it is usted. The reply is then checked in that register, which is stricter than `auto` in `check`.
-- `reply` has no clock of its own. With `now`, the model is told the day and the hour in the time zone of the layer, and that day counts as known for the `ungrounded-*` rules. The hour does not, or an opening invented for that same hour would pass. Other dates that the model works out, such as the one for "mañana", can still be reported as a warning.
+- `reply` has no clock of its own. With `now`, the model is told the day and the hour in the time zone of the layer, and that day counts as known for the `ungrounded-*` rules, and gives the year to `date-wrong-weekday`. The hour does not, or an opening invented for that same hour would pass. Other dates that the model works out, such as the one for "mañana", can still be reported as a warning.
 
 ### Providers
 
