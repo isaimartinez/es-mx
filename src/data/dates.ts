@@ -15,6 +15,9 @@ export const afterFraction = [
   ...["taza", "tazas", "cucharada", "cucharadita", "vaso", "litro", "kilo", "hora", "horas"],
 ];
 
+/** After "jueves 17" they say that 17 is the day, and not how many: "jueves 17 personas". */
+export const afterDayNumber = ["a la", "a las", "es", "esta"];
+
 /** Each month with its short forms. */
 export const months: readonly (readonly string[])[] = [
   ["enero", "ene"],

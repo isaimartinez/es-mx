@@ -8,7 +8,7 @@ import { anyOf, compose, fold, wholeWords } from "./text.ts";
 export type Facts = string | number | boolean | null | undefined | readonly Facts[] | { readonly [key: string]: Facts };
 
 type Span = { start: number; end: number };
-type DateMention = Span & { weekday?: number; day?: number; month?: number; year?: number };
+export type DateMention = Span & { weekday?: number; day?: number; month?: number; year?: number };
 /** `minutes` are the times of the day it can be: "4:30" is 4:30 or 16:30, and "4:30 pm" only 16:30. */
 type TimeMention = Span & { hour: number; minutes: number[]; inWords: boolean };
 type NumberMention = Span & { value: string; isMoney: boolean };
@@ -75,7 +75,7 @@ function minutesOf(hour: number, minute: number, period: string | undefined): nu
 }
 
 /** Every date, time and number in a text. What one pattern takes, the next one does not see. */
-function read(source: string): Mentions {
+export function read(source: string): Mentions {
   let text = fold(source);
   const dates: DateMention[] = [];
   const times: TimeMention[] = [];

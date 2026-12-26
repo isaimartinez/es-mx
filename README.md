@@ -10,7 +10,7 @@ It does three things:
 2. **During:** understands what people in Mexico write, such as "¿tiene algo pa'l jueves en la tarde?"
 3. **After:** checks the reply, and asks the model to repair it before anyone reads it.
 
-The checks catch patterns, not meaning. A reply that passes can still be wrong. The 18 rules, with what they miss, are in [`docs/rules.md`](docs/rules.md).
+The checks catch patterns, not meaning. A reply that passes can still be wrong. The 19 rules, with what they miss, are in [`docs/rules.md`](docs/rules.md).
 
 ## Try the checks
 
