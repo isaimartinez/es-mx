@@ -266,6 +266,15 @@ test("saying that there is nothing on a day with openings is caught", () => {
   assert.deepEqual(kinds("El jueves tengo a las 10:00. No hay otro horario.", open), []);
 });
 
+test("saying that there is nothing on the date that it then offers is caught in any case", () => {
+  assert.deepEqual(kinds("Jueves 11 no tiene horarios abiertos. Puede venir el jueves 11 a las 10:00."), ["forbidden"]);
+  assert.deepEqual(kinds("El 11 de marzo no hay lugar. Hay el jueves a las 10:00."), ["forbidden"]);
+  // Another day, a part of the day or an hour of it is not the whole date.
+  assert.deepEqual(kinds("El miércoles 10 no hay lugar. Hay el jueves 11 a las 10:00.", { days: ["2027-03-10"] }), []);
+  assert.deepEqual(kinds("El jueves 11 no hay lugar en la tarde. Hay el jueves 11 a las 10:00."), []);
+  assert.deepEqual(kinds("El jueves 11 solo tengo a las 10:00, no hay más."), []);
+});
+
 test("'no tiene horarios' says no, and an order of tú after a comma is tú", () => {
   assert.deepEqual(kinds("No tiene horarios libres hoy. Hay el jueves a las 10:00.", { saysNo: true }), []);
   assert.deepEqual(kinds("Hay el jueves a las 10:00. Por favor, elige una."), ["register"]);
