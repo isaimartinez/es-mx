@@ -9,8 +9,11 @@ export type Checks = {
   sha256: string;
 };
 
-/** Change it when a rule changes, and the next run starts again. "weekdays" is the first with `date-wrong-weekday`. */
-const NAME = "weekdays";
+/**
+ * Change it when a rule changes, and the next run starts again. "weekdays" is the first with `date-wrong-weekday`,
+ * and in "exact-weekday" its message says what to write when the date is a known one.
+ */
+const NAME = "exact-weekday";
 
 const SRC = new URL("../src/", import.meta.url);
 
