@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phases 1 to 4 are done, and the instructions were corrected after phase 4. Their new Spanish waits for the owner's approval. Next is phase 5, in its own session.
+**Now:** phases 1 to 4 are done, and the instructions were corrected after phase 4. Next is phase 5, in its own session.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -107,7 +107,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - **New problem: days that do not exist,** such as "jueves 17 de marzo", in 9 of 57 replies about appointments. Before there were none. No rule of `check` looks for them, and it can be done with code, because the date is in the reply.
 - Each version of the instructions has its own run in `results/`, with a name from `evals/instructions.ts`. The old replies are in `Qwen3-4B-Instruct-2507-4bit.quoted-examples.json`, unchanged.
 
-**For the owner to approve, as a native speaker:** the new text of `instructions` in `src/data/replies.ts`: the register, the dates, the prices, and the rule about the format that the person asks for. What was approved on 2026-12-24 is the version before this one.
+**Approved by the owner on 2026-12-25, as a native speaker:** the new text of `instructions` in `src/data/replies.ts`: the register, the dates, the prices, and the rule about the format that the person asks for. It replaces the one approved on 2026-12-24.
 
 ### Details that are easy to lose
 
