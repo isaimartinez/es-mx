@@ -114,6 +114,13 @@ The package was checked with Node 20 first in the path. `npm` came from a versio
 **Noticed** by the gate.
 **Rule:** every new check is broken on purpose before it is trusted. This one, the package, the README and the example were broken in 28 ways, and 27 failed. The other one was a wrong path to the types, which TypeScript finds anyway.
 
+### An empty package that installed without an error
+
+`npm publish` ended well and npm answered 200, but what it served was `0.0.0-stage`, a placeholder with two files. `npm install` accepted it. Only the snippets failed, because there was nothing to import. The real 0.1.0 replaced it a bit more than a minute later.
+
+**Noticed** by running the README on the package installed from npm.
+**Rule:** after publishing, check the version and run something. That it installs is not enough.
+
 ### A free name that npm did not accept
 
 `es-mx` answered 404, and so did the same name with other punctuation, so it looked free. When the owner published, npm refused it for being too similar to `esm`. That filter only runs on a real publish. The package is now `@isaimartinez/es-mx`.
