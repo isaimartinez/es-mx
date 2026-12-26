@@ -16,7 +16,13 @@
     "erasableSyntaxOnly": true,
     "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
+    "paths": {
+      "es-mx": ["./src/index.ts"],
+      "es-mx/providers/*": ["./src/providers/*.ts"]
+    }
   },
-  "include": ["src", "tests", "evals"]
+  "include": ["src", "tests", "evals", "examples", "scripts"]
 }

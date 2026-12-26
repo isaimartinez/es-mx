@@ -1,14 +1,21 @@
 {
   "name": "es-mx",
   "version": "0.1.0",
-  "description": "A Mexican Spanish layer on top of any language model",
+  "description": "A Mexican Spanish layer on top of any language model: it reads what people write, checks each reply and asks for a repair",
   "keywords": [
+    "es-mx",
+    "mexican-spanish",
     "spanish",
     "mexico",
-    "es-mx",
     "llm",
-    "lint"
+    "guardrails",
+    "chatbot",
+    "linter"
   ],
+  "homepage": "https://github.com/isaimartinez/es-mx#readme",
+  "bugs": {
+    "url": "https://github.com/isaimartinez/es-mx/issues"
+  },
   "license": "MIT",
   "author": "Isai Martinez",
   "repository": {
@@ -44,9 +51,13 @@
     "lint": "biome check --error-on-warnings .",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "test": "node --test 'tests/**/*.test.ts'",
+    "english": "node scripts/english-only.ts",
+    "check:package": "node tests/package.mjs",
+    "example": "npm run --silent build && node examples/medical-office.mjs",
     "eval": "node --env-file-if-exists=.env evals/run.ts",
     "eval:summary": "node evals/summarize.ts",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm test && npm run english && npm run check:package"
   },
   "peerDependencies": {
     "@anthropic-ai/sdk": "^1.0.0"

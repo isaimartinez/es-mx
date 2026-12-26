@@ -38,11 +38,21 @@ src/
 tests/
 evals/              phase 4: cases and runner
 results/            phase 4: saved replies and the summary
-examples/
+examples/           a simulated conversation, with its Spanish in medical-office.data.mjs
+scripts/            the gate for English
 docs/
 ```
 
-Sinred's `english_only` gate is worth copying. It would skip `src/data/`, `tests/`, `evals/cases/` and `results/`. The messages of the rules live in `src/data/` too, so the rest of `src/` stays in English. In docs it would skip text inside double quotes.
+**`npm run english` fails if there is Spanish outside the data.** The idea is Sinred's `english_only` gate, and the code is `scripts/english-only.ts`. The messages of the rules live in `src/data/` too, so the rest of `src/` stays in English.
+
+| It leaves out | Because |
+| --- | --- |
+| `src/data/`, `tests/`, `evals/cases/`, `results/` and `examples/*.data.mjs` | There Spanish is the data |
+| In docs: text in quotes, inline code, and `text` blocks | They are phrases, or what a command prints |
+| In code: patterns, and quoted phrases in the comments | A rule about Spanish is written with Spanish words |
+| Five names and phrases, in a list | Such as the name of a law |
+
+It looks for accents and a few common words, so Spanish with none of them goes unseen.
 
 ## 4. Changes to the target API
 

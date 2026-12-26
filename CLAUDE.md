@@ -8,6 +8,8 @@ A TypeScript library that puts a Mexican Spanish layer on top of any model. Star
 | `docs/decisions.md` | Modules, public API, names, and why |
 | `docs/rules.md` | Every check, with examples that fail and that pass |
 | `docs/sources.md` | The official source of each official rule |
+| `docs/agent-log.md` | What went wrong while building it, and the rule that it left |
+| `docs/publishing.md` | The steps to publish on npm, for the owner |
 
 ## Rules
 
