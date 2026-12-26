@@ -1,6 +1,6 @@
 # Status
 
-**Now:** every phase is done, and the repair message for wrong weekdays is better in the repository than in 0.1.0. [`@isaimartinez/es-mx` 0.1.0](https://www.npmjs.com/package/@isaimartinez/es-mx) was published on npm on 2026-12-25, from the commit `6b8e7f5`, which has the tag `v0.1.0`.
+**Now:** every phase is done, and 0.1.1 is ready to publish, with a better repair message for wrong weekdays. [`@isaimartinez/es-mx` 0.1.0](https://www.npmjs.com/package/@isaimartinez/es-mx) was published on npm on 2026-12-25, from the commit `6b8e7f5`, which has the tag `v0.1.0`.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -146,7 +146,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 **Waiting for the owner:**
 
-- **Publishing it as 0.1.1.** The version in `package.json` is still 0.1.0.
+- **Publishing 0.1.1.** The version is already in `package.json`. The steps are in [`publishing.md`](publishing.md).
 
 ### Details that are easy to lose
 

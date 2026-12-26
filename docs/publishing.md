@@ -51,14 +51,14 @@ npm needs a few minutes. The first time it served `0.0.0-stage` for a bit more t
 npm view @isaimartinez/es-mx version
 ```
 
-The tag goes on the commit that was published:
+The tag goes on the commit that was published, with its version. For 0.1.1, from the same `main`:
 
 ```bash
-git tag v0.1.0 6b8e7f5
+git tag v0.1.1
 ```
 
 ```bash
-git push origin v0.1.0
+git push origin v0.1.1
 ```
 
 Then, in an empty folder, `npm install @isaimartinez/es-mx` and the first snippet of the README.
