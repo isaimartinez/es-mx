@@ -1,0 +1,128 @@
+# Agent log
+
+How this library was built with agents, what went wrong and how it was noticed. It all comes from the documents, the commits and the pull requests of this repository, from 2026-12-23 to 2026-12-25.
+
+**How the work was split.** Agents wrote the code, the tests and the documents, one session, one branch and one pull request for each phase. The owner, a native speaker, decided what the library does, approved its Spanish, and gave the yes to everything public. Each phase starts by reading [`STATUS.md`](STATUS.md), because a new session remembers nothing.
+
+## Phase 0: the plan
+
+**The owner decided** the name, the first 18 rules, that the check digits of the CURP and the RFC stay out until there is an official source, and that `understand` does not guess intents. No code was written before that.
+
+### The validator that could not be reused
+
+The owner pointed at a CURP validator that already existed, to reuse its function and its 50 tests. Its header said that it was based on a GPL-3.0 project, and this library is MIT. All the tests were for the function that builds a CURP, and none for the one that validates.
+
+**Noticed** by reading its license and its tests before copying a line.
+**Rule:** read the license first, and what the tests call, not how many there are. [Decision 9](decisions.md#9-the-curp-validator-is-written-from-scratch) has the rest.
+
+### A formula that everybody has and nobody signs
+
+The algorithm of the check digits is on many sites. None of the official documents that were read has it.
+
+**Noticed** by looking for the source of each rule before writing it.
+**Rule:** what has no official source is not implemented, and the library says `checkDigit: "unverified"`.
+
+## Phase 1: `check`
+
+**The owner decided** that "Revisa su correo" is a warning with "usted". It can be an order in the wrong register or a correct statement about somebody else.
+
+### Rules that worked on their own examples
+
+The rules passed every example of the plan. On 420 real replies saved by Sinred, and on more made up ones, they failed with short dates, with fractions of a tablet and with "haz de His", which is a part of the heart and not an order. Two patterns were also slow on a text made to be slow.
+
+**Noticed** by running them on text that nobody wrote for them.
+**Rule:** the examples of a rule prove little, because the same agent wrote both. A rule that repairs has to be quiet on real text first.
+
+## Phase 2: `understand`
+
+**The owner approved** each reading, such as what "al rato" or "la quincena" mean. No official source says it.
+
+### It could offer the day that the person ruled out
+
+"El jueves no puedo" came back as that Thursday, with high confidence and no question. It was written down as a limit, and the phase was merged with it.
+
+**Noticed** in the list of limits, and changed at the owner's request.
+**Rule:** a limit that makes an app do the opposite of what it was asked is a bug, even when it is documented.
+
+## Phase 3: `reply`
+
+**The owner decided** that a provider that fails gives the safe text instead of an error, and asked for the optional `now`. The owner also approved the instructions, with a note in `STATUS.md`: a small model can copy the words that they name.
+
+### An approval that was left out
+
+The commit that recorded the owner's approval was not in the merged pull request, so `main` still said that the phase was waiting.
+
+**Noticed** after the merge, and fixed with a pull request of its own.
+**Rule:** look at what `main` says after merging, not at the branch.
+
+## Phase 4: measuring
+
+**The owner decided** not to spend on APIs. Only Qwen3 4B was measured, local and free, and Claude Haiku 5.5 never ran.
+
+### The scorer was wrong in both directions
+
+The 62 cases and their scorer were committed before any model ran. The first replies showed that it accepted "No tenemos horarios el jueves" when there were some, and rejected "no incluye la información", which was right. There were ten kinds of mistake.
+
+**Noticed** by reading the replies, the ones that passed too.
+**Rule:** a fix goes to both conditions, with a test, and the old score is told. With the first scorer the appointments went from 4 cases to 8, and with the fixed one from 4 to 9, so the conclusion is the same.
+
+### The model copied the examples
+
+The instructions showed pieces of a good reply, such as «25 de marzo de 2027» and «¿puede venir?». The model pasted them into replies about something else: 7 and 32 times in 186. One reply gave the price of the dollar "today" for that date.
+
+**Noticed** by reading the replies. The score alone had gone up.
+**Rule:** instructions for a small model describe the rule and do not show a piece of a reply. The text was not changed in that phase, because a fix made after seeing the score has to be measured again.
+
+## After phase 4: two corrections
+
+### The fix worked and the score did not improve
+
+Without the examples the copies went to zero. The appointments went from 9 cases to 7, and a new mistake appeared: days that do not exist, such as "jueves 17 de marzo", in 9 of 57 replies. The copied date had been hiding it, because it had no day of the week.
+
+**Noticed** by measuring all the cases again, and not only the ones that were fixed.
+**Rule:** a fix is measured whole, and what it breaks is published next to what it fixes. Both runs are in [the results](../results/README.md).
+
+### Two runs of the same thing were not the same
+
+Without the layer nothing changed between those two runs, not even the seeds. Even so, 48 of 186 replies were different, and Sinred's cases went from 28 to 30.
+
+**Noticed** by comparing the side that should not have moved.
+**Rule:** a gap of two cases says nothing, in either direction.
+
+### The rule stopped the wrong days, and the repairs did not work
+
+The new rule found 33 wrong dates in the 744 saved replies, and no right one. An earlier version also reported "viernes 1 de octubre", said in March and right, so the window for the year was made wider.
+
+In a new run it stopped 9 replies. The model repaired none of them well. In 7 the date was right and only the weekday was wrong, and it did not change just that. 7 of the 9 ended in the safe text and 2 in another wrong day.
+
+**Noticed** by scoring the replies after the repair, and not only the first attempt.
+**Rule:** finding a mistake and getting it repaired are two different claims. The README makes only the first one.
+
+## Phase 5: getting ready to publish
+
+### A check on Node 20 that ran on Node 24
+
+The package was checked with Node 20 first in the path. `npm` came from a version manager, which quietly changed back to Node 24, and everything passed.
+
+**Noticed** because the check ends by printing the version of Node that ran it.
+**Rule:** a check says where it ran. That is why its last line is not only "ok".
+
+### The gate for English stopped its own author
+
+`npm run english` fails if there is Spanish outside the data. It first found two older documents, and then the script that checks the package, which the same agent had just written.
+
+**Noticed** by the gate.
+**Rule:** every new check is broken on purpose before it is trusted. This one, the package, the README and the example were broken in 28 ways, and 27 failed. The other one was a wrong path to the types, which TypeScript finds anyway.
+
+### The scripted example, with a real model
+
+The example runs with a script by default. When it was run once with Qwen3 4B, the first reply said "jueves 17 de marzo", the repair answered "miércoles 16 de marzo", and the person got the safe text. It is the same failure that the results describe, in a conversation that is not in the evals.
+
+**Rule:** the README says that those replies are scripted, next to the command.
+
+## What kept it honest
+
+- **Cases before models.** They were committed before the first run.
+- **Breaking the code on purpose.** Phases 2 and 3 broke it in 125 and 95 ways, and the rule about weekdays in about 40. A test that never fails proves nothing.
+- **Documents that run.** The tests read the tables of the rules and of the readings, the figures of the results, and the README.
+- **A native speaker.** The same agent writes a rule and its tests, so it cannot be the one that says if the Spanish is right.
