@@ -1,6 +1,6 @@
 # Status
 
-**Now:** every phase is done. [`@isaimartinez/es-mx` 0.1.0](https://www.npmjs.com/package/@isaimartinez/es-mx) was published on npm on 2026-12-25, from the commit `6b8e7f5`, which has the tag `v0.1.0`.
+**Now:** every phase is done, and the repair message for wrong weekdays is better in the repository than in 0.1.0. [`@isaimartinez/es-mx` 0.1.0](https://www.npmjs.com/package/@isaimartinez/es-mx) was published on npm on 2026-12-25, from the commit `6b8e7f5`, which has the tag `v0.1.0`.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -113,8 +113,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 - **`date-wrong-weekday`,** an `error`, reports "jueves 17 de marzo" when the 17 is a Wednesday. The year comes from the reply, or from the full dates in the facts, the conversation and `now`. Without one, it does nothing. How it reads each date, and what it misses, is in [`rules.md`](rules.md#dates-and-money).
 - On the 744 saved replies it reported 33 dates, all wrong, and no right one. It missed one.
-- **It was measured again with Qwen3 4B, and the repairs do not work.** Of the 9 replies it stopped, 7 ended in the safe text and 2 in another wrong day. Wrong figures that reach the person go from 13 to 6 of 57, and the replies that pass stay at 29. See [the results](../results/README.md#the-rule-about-the-days-that-do-not-exist).
-- **Next, for the owner to decide:** in 7 of those 9 the date was in the facts and only the weekday was wrong. When that is so, the message could ask for that exact change. It is new Spanish to approve, and it has to be measured again.
+- **It was measured again with Qwen3 4B, and the repairs did not work.** Of the 9 replies it stopped, 7 ended in the safe text and 2 in another wrong day. Wrong figures that reach the person go from 13 to 6 of 57, and the replies that pass stay at 29. See [the results](../results/README.md#the-rule-about-the-days-that-do-not-exist).
 - Each version of the rules has its own run too, with a name from `evals/checks.ts`. Any change in `src/` needs a new one.
 - The rule was broken on purpose in about 40 ways. Each one made a test fail, except one that only saves time.
 
@@ -128,7 +127,6 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - **[The agent log](agent-log.md)** and **[the steps to publish](publishing.md)**.
 - **The package is `@isaimartinez/es-mx`,** because npm refused `es-mx`. The command is still `es-mx`.
 - **0.1.0 was installed from npm** in empty folders, on Node 20.20.2 and 24.24.0. The snippets of the README that print something, the example and the command work, and it brings no other package.
-- `src/` did not change, so the last run in `results/` is still the one of this code.
 - The new checks were broken on purpose in 28 ways, and 27 made one fail. A wrong path to the types passes, because TypeScript finds them next to the code.
 
 **Not verified:**
@@ -136,9 +134,18 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - The README was tried with `mlx_lm.server` and not with Ollama, which is not installed here.
 - `anthropic` has still only been tested with a mocked transport.
 
+### After phase 5: the message that says what to write
+
+- When the date is a known one and only the weekday can be wrong, the message of `date-wrong-weekday` gives the exact text: "escribe «miércoles 17 de marzo»". When there is a doubt, it is the one from before. [`rules.md`](rules.md#dates-and-money) says how it decides.
+- **Measured with Qwen3 4B:** of the 9 replies that the rule stops, 4 are repaired well, and before it was none. In 3 more the date is right and the rest of the reply is lost. The replies that pass go from 29 to 33 of 57. See [the results](../results/README.md#the-message-that-says-what-to-write).
+- The new code was broken on purpose in 18 ways, and each one made a test fail.
+
+**Approved by the owner on 2026-12-25:** the new text in `src/data/messages.ts`, before seeing the result.
+
 **Waiting for the owner:**
 
-- **A repair message that asks for the exact weekday** when the date is in the facts and only the weekday is wrong. It changes `src/`, so it needs new Spanish to approve and a new run. It is not part of this phase.
+- **Publishing it as 0.1.1.** The version in `package.json` is still 0.1.0.
+- **The replies that come back with only the date.** The repair could ask more clearly for the whole message. It is new Spanish to approve, and it has to be measured again.
 
 ### Details that are easy to lose
 

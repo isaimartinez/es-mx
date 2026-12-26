@@ -17,7 +17,7 @@ Never part of `npm test`. Each command goes on where the last run stopped, and a
 
 **Each version of the instructions has its own run.** Its name goes in the file, as in `Qwen3-4B-Instruct-2507-4bit.described-rules.json`. After changing `src/data/replies.ts`, give the new ones a name in [`instructions.ts`](instructions.ts): the next run starts from zero, and the old one stays to compare. Without a new name, the command stops instead of mixing them.
 
-**Each version of the rules too.** An `error` repairs, so another rule gives other replies. Its name comes after the one of the instructions, as in `Qwen3-4B-Instruct-2507-4bit.described-rules.weekdays.json`, and it is in [`checks.ts`](checks.ts). Any change in `src/` needs a new one before the next run. The first two runs have none: they are from before `date-wrong-weekday`.
+**Each version of the rules too.** An `error` repairs, so another rule gives other replies. Its name comes after the one of the instructions, as in `Qwen3-4B-Instruct-2507-4bit.described-rules.exact-weekday.json`, and it is in [`checks.ts`](checks.ts). Any change in `src/` needs a new one before the next run. The first two runs have none: they are from before `date-wrong-weekday`.
 
 | Command | What it does |
 | --- | --- |

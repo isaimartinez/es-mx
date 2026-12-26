@@ -148,6 +148,15 @@ The example runs with a script by default. When it was run once with Qwen3 4B, t
 
 **Rule:** the README says that those replies are scripted, next to the command.
 
+## After phase 5: the exact message
+
+### The date came back right, and the reply did not
+
+The message of the rule now says which day to write. In a trial with 4 made up replies, the model repaired the 12 tries whole. In the evals it fixed the 7 dates that it was given, and in 3 of them it sent back little more than the date. The library lets those through, because no rule looks at what is missing.
+
+**Noticed** by reading each repair next to its first attempt.
+**Rule:** a trial written to try a fix says that it can work. How often it does comes from the cases that were there before.
+
 ## What kept it honest
 
 - **Cases before models.** They were committed before the first run.
