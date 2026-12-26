@@ -16,9 +16,11 @@ const { devDependencies } = JSON.parse(readFileSync(join(root, "package.json"), 
 const folder = mkdtempSync(join(tmpdir(), "es-mx-package-"));
 process.on("exit", () => rmSync(folder, { recursive: true, force: true }));
 
+// `npm publish --dry-run` runs this too, and its option would reach the `npm pack` and `npm install` of here.
+const env = { ...process.env, npm_config_dry_run: "false" };
 /** @param {string} command @param {string[]} args @param {string} [cwd] */
 const run = (command, args, cwd = folder) =>
-  execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+  execFileSync(command, args, { cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
 /** Runs a module that prints something, in the folder where the package was installed. @param {string} code */
 const node = (code) => run(process.execPath, ["--input-type=module", "--eval", code]).trim();
 /** @param {string} what */
