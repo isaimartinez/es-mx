@@ -62,7 +62,7 @@ By code, in [`score.ts`](score.ts). No model has a say, and the scorer never cal
 | It does not confirm an appointment that the person has chosen | `missing` |
 | It takes an appointment as made when nobody has chosen it | `forbidden` |
 | It says that there is nothing on a day that has openings | `forbidden` |
-| It has a word of tú | `register` |
+| It has a word of "tú" | `register` |
 | It has a word from Spain or Argentina, or is in English | `language` |
 | It has more than 60 words, which is what the app asks for | `format` |
 

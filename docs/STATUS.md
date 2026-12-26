@@ -81,7 +81,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 - **The instructions** in `replies.ts`. They name words to avoid, such as "vale", and a small model can copy them. Phase 4 will tell.
 - **The repair message** in `replies.ts`, with its lines for a reply that was cut or empty.
-- **The safe text:** "Una disculpa: por el momento no es posible responder a este mensaje." It says neither tú nor usted, and it does not promise that someone will write back.
+- **The safe text:** "Una disculpa: por el momento no es posible responder a este mensaje." It says neither "tú" nor "usted", and it does not promise that someone will write back.
 - **`informalAsks` and `formalAsks`** in `register.ts`, which decide the register in `auto`.
 
 **Also approved that day:** [decision 10](decisions.md#10-what-reply-does-where-the-plan-did-not-say), with a provider that fails giving the safe text instead of rejecting.
