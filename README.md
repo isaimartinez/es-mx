@@ -16,14 +16,15 @@ The checks catch patterns, not meaning. **A reply that passes can still be wrong
 
 | Qwen3 4B, three tries for each case | Without the layer | With it |
 | --- | --- | --- |
-| Appointments: cases where the three replies pass | 4 of 19 | **7 of 19** |
+| Appointments: cases where the three replies pass | 4 of 19 | **8 of 19** |
 | Appointments: replies that say "tú" when the app asks for "usted" | 31 of 57 | **0 of 57** |
-| Appointments: replies with an invented time, day or figure that reach the person | 16 of 57 | **6 of 57** |
-| Appointments: people who get the safe text instead of a reply | | 7 of 57 |
+| Appointments: replies with an invented time, day or figure that reach the person | 16 of 57 | **5 of 57** |
+| Appointments: people who get the safe text instead of a reply | | 1 of 57 |
 | Other tasks, the 43 cases of [Sinred](https://github.com/isaimartinez/sinred): cases that pass | **30 of 43** | 27 of 43 |
 
-- **It breaks things too.** 8 cases go from failing to passing, and 8 from passing to failing. Without the layer the model says that it does not know the price of the dollar today, and with it, it makes one up.
-- **The repairs did not work with this model.** A rule stops days that do not exist, such as "jueves 17 de marzo" when the 17 is a Wednesday. It stopped 9 replies, and none was repaired well: 7 ended in the safe text and 2 in another wrong day.
+- **It breaks things too.** 9 cases go from failing to passing, and 8 from passing to failing. Without the layer the model says that it does not know the price of the dollar today, and with it, it makes one up.
+- **The repairs work only in part.** A rule stops days that do not exist, such as "jueves 17 de marzo" when the 17 is a Wednesday. It stopped 9 replies, and 4 were repaired well. In 3 the date was fixed and the rest of the reply was lost, 1 went out with another wrong day, and 1 ended in the safe text.
+- **These figures are of the code in this repository.** In 0.1.0, the version on npm, the repair does not say which day to write, and none of those 9 was repaired well.
 - **A gap of two or three cases can be chance.** The 31 against 0 is not.
 - **Nothing is known about bigger models,** or about what the layer costs with a paid one.
 

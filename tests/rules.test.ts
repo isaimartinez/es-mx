@@ -414,6 +414,64 @@ describe("date-wrong-weekday", () => {
       /^«lunes 16» no existe: el 16 de marzo de 2027 es martes\./,
     );
   });
+
+  describe("the message says what to write when the date is a known one", () => {
+    const REVIEW = "Revisa cuál de los dos está mal, el día de la semana o la fecha.";
+    const messageOf = (text: string, options: CheckOptions) =>
+      findingsOf("date-wrong-weekday", text, options)[0]?.message ?? "";
+    const write = (fix: string) => `Cambia solo el día de la semana: escribe «${fix}» y deja lo demás igual.`;
+    // Tuesday 16 and Wednesday 17
+    const facts = { openings: ["2027-03-16T10:30", "2027-03-17T18:00"] };
+
+    test("the whole message", () => {
+      assert.equal(
+        messageOf("Le atendemos el jueves 17 de marzo a las 18:00.", { facts }),
+        "«jueves 17 de marzo» no existe: el 17 de marzo de 2027 es miércoles. Cambia solo el día de la semana: escribe «miércoles 17 de marzo» y deja lo demás igual.",
+      );
+    });
+
+    test("the rest of the date stays as it was written", () => {
+      for (const [found, fix] of [
+        ["jueves 17", "miércoles 17"],
+        ["jueves 17 de marzo de 2027", "miércoles 17 de marzo de 2027"],
+        ["Jueves, 17 de marzo", "Miércoles, 17 de marzo"],
+        ["sabado 16 de marzo", "martes 16 de marzo"],
+        ["sábado 17 de marzo", "miércoles 17 de marzo"],
+      ] as const) {
+        assert.ok(messageOf(`${found}.`, { facts }).endsWith(write(fix)), found);
+      }
+    });
+
+    test("not when nobody gave that date", () => {
+      assert.ok(messageOf("Queda el jueves 24 de marzo.", { facts }).endsWith(REVIEW));
+    });
+
+    test("not when the weekday can be the right part, because it is the one of another known date", () => {
+      // Thursday 11 at 10:00 and Friday 12 at 9:00
+      const both = { facts: { openings: ["2027-03-11T10:00", "2027-03-12T09:00"] } };
+      assert.ok(messageOf("Tengo el jueves 12 de marzo.", both).endsWith(REVIEW));
+      assert.ok(messageOf("Tengo el jueves 12 de marzo a las 10:00.", both).endsWith(REVIEW));
+      assert.ok(messageOf("Tengo el jueves 12 de marzo a las 9:00 o a las 10:00.", both).endsWith(REVIEW));
+    });
+
+    test("unless its hours are the ones of that date", () => {
+      const both = { facts: { appointment: "2027-03-11T10:00", openings: ["2027-03-17T09:00", "2027-03-17T18:00"] } };
+      const fixed = write("miércoles 17 de marzo");
+      assert.ok(messageOf("Tengo el jueves 17 de marzo a las 18:00.", both).endsWith(fixed));
+      assert.ok(messageOf("Tengo el jueves 17 de marzo a las 6 de la tarde.", both).endsWith(fixed));
+      assert.ok(messageOf("Tengo el jueves 17 de marzo a las 9:00 o a las 18:00.", both).endsWith(fixed));
+      // The hour after another date is not of this one
+      assert.ok(messageOf("Es el jueves 17 de marzo, y no el 11 de marzo a las 18:00.", both).endsWith(REVIEW));
+      assert.ok(messageOf("A las 18:00 tengo el jueves 17 de marzo.", both).endsWith(REVIEW));
+    });
+
+    test("not when it can be two known dates", () => {
+      // March 16 is a Tuesday and April 16 is a Friday
+      const two = { facts: { openings: ["2027-03-16T10:00", "2027-04-16T10:00"] } };
+      assert.ok(messageOf("Queda el lunes 16.", two).endsWith(REVIEW));
+      assert.ok(messageOf("Queda el lunes 16 de abril.", two).endsWith(write("viernes 16 de abril")));
+    });
+  });
 });
 
 describe("money-usd", () => {

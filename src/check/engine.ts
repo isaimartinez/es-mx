@@ -46,6 +46,8 @@ export type Context = {
 export type Match = Span & {
   /** What to say instead, for the message. */
   hint?: string;
+  /** The exact text to write in its place, only when there is no doubt. */
+  fix?: string;
   /** Only when it is not the severity of the rule. */
   severity?: Severity;
 };
@@ -77,11 +79,11 @@ export function check(
 
   return rules
     .flatMap((rule) =>
-      rule.find(context).map(({ start, end, hint, severity }) => ({
+      rule.find(context).map(({ start, end, hint, fix, severity }) => ({
         rule: rule.id,
         severity: severity ?? rule.severity,
         span: { start: positionOf(start), end: positionOf(end) },
-        message: messages[rule.id](text.slice(start, end), hint),
+        message: messages[rule.id](text.slice(start, end), hint, fix),
       })),
     )
     .sort((a, b) => a.span.start - b.span.start || a.span.end - b.span.end);

@@ -2,11 +2,11 @@
 
 **Only one model was measured: Qwen3 4B, local and free.** Claude Haiku 5.5 was planned too, and the owner decided not to pay for an API. So nothing here says what the layer does with a bigger model, or what it costs.
 
-**With Qwen3 4B, the layer helps where the reply has to be de usted, and nowhere else that can be told apart from chance.** In the appointments it passes 7 of 19 cases instead of 4, and in Sinred's cases 27 of 43 instead of 30.
+**With Qwen3 4B, the layer helps where the reply has to be de usted, and nowhere else that can be told apart from chance.** In the appointments it passes 8 of 19 cases instead of 4, and in Sinred's cases 27 of 43 instead of 30.
 
 **The instructions were changed once, and the score did not improve.** The model had copied their examples, so the second version describes the rules without them. The copying is gone, and so is a broken JSON. In exchange, the model gives more wrong dates: [before and after](#before-and-after-the-examples).
 
-**A rule now stops the days that do not exist, and Qwen3 4B cannot repair them.** It found the 9 replies that had one. None was repaired well: 7 ended in the safe text, and 2 reached the person with another wrong day. [What the rule did](#the-rule-about-the-days-that-do-not-exist).
+**A rule stops the days that do not exist, and Qwen3 4B repairs them only when it is told what to write.** It stops 9 replies. With the first message none was repaired well. With one that gives the exact date, 4 are, and 3 more have the right date and lost the rest of the reply. [What the rule did](#the-rule-about-the-days-that-do-not-exist), and [what the exact message did](#the-message-that-says-what-to-write).
 
 <!-- figures: npm run eval:summary -->
 
@@ -16,6 +16,8 @@
 | [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.quoted-examples.md) | quoted-examples | Appointments | 4 of 19 | **9 of 19** | 15 of 57 | 30 | **30** | -0.03 s | free, local |
 | [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.md) | described-rules | Sinred | 30 of 43 | **27 of 43** | 99 of 129 | 87 | **87** | +0.05 s | free, local |
 | [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.md) | described-rules | Appointments | 4 of 19 | **7 of 19** | 15 of 57 | 29 | **29** | -0.11 s | free, local |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.exact-weekday.md) | described-rules, exact-weekday | Sinred | 30 of 43 | **27 of 43** | 99 of 129 | 87 | **87** | +0.04 s | free, local |
+| [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.exact-weekday.md) | described-rules, exact-weekday | Appointments | 4 of 19 | **8 of 19** | 15 of 57 | 29 | **33** | -0.11 s | free, local |
 | [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.weekdays.md) | described-rules, weekdays | Sinred | 30 of 43 | **27 of 43** | 99 of 129 | 87 | **87** | +0.05 s | free, local |
 | [Qwen3-4B-Instruct-2507-4bit](Qwen3-4B-Instruct-2507-4bit.described-rules.weekdays.md) | described-rules, weekdays | Appointments | 4 of 19 | **7 of 19** | 15 of 57 | 29 | **29** | -0.09 s | free, local |
 
@@ -23,7 +25,7 @@
 
 A case passes only if its three replies pass. "Before repairs" is the first attempt with the layer. How it was measured, and what prompt each side got, is in [the evals](../evals/README.md).
 
-"quoted-examples" are the instructions of phase 4, measured on 2026-12-24. "described-rules" are the ones of today, measured on 2026-12-25 with the same model, settings, seeds, cases and scorer. "described-rules, weekdays" are the same instructions with one more rule, `date-wrong-weekday`, measured on 2026-12-25 too. Each run has its own file, and the command does not go on with a run that had other instructions or other rules.
+"quoted-examples" are the instructions of phase 4, measured on 2026-12-24. "described-rules" are the ones of today, measured on 2026-12-25 with the same model, settings, seeds, cases and scorer. "described-rules, weekdays" are the same instructions with one more rule, `date-wrong-weekday`, measured on 2026-12-25 too. In "described-rules, exact-weekday", also of that day, only the message of that rule is different. Each run has its own file, and the command does not go on with a run that had other instructions or other rules.
 
 ## Before and after the examples
 
@@ -101,10 +103,34 @@ They are all from the same week of March 2027, so they say little about other da
 
 The rule, its message and its severity were approved before this run, and nothing was changed after it.
 
+## The message that says what to write
+
+In 7 of those 9 the date was right and only the weekday was wrong, so now the message asks for that change: "Cambia solo el día de la semana: escribe «miércoles 17 de marzo» y deja lo demás igual." It does so [only when there is no doubt](../docs/rules.md#dates-and-money). In the other cases the message is the one from before.
+
+The 186 first attempts with the layer are the same as in the run before, so the difference is the message:
+
+| Appointments, with the layer | First message | Exact message |
+| --- | --- | --- |
+| Replies stopped by the rule | 9 | 9 |
+| Of those, repaired well | 0 | **4** |
+| Of those, with the right date, and without the rest of the reply | 0 | 3 |
+| Of those, that went out with another wrong day | 2 | 1 |
+| Of those, that ended in the safe text | 7 | 1 |
+| Replies with something invented that reached the person | 6 of 57 | 5 of 57 |
+| Replies passed | 29 of 57 | **33 of 57** |
+| Cases passed | 7 of 19 | 8 of 19 |
+
+- **All 7 that got only exact messages have the right date.** The other 2 had at least one date that nobody gave, and they still fail.
+- **In 3 of those 7 the model sent back little more than the date.** "No tiene horarios libres el sábado. Le recomendamos agendar una cita el lunes 11 de marzo a las 18:00" became "Jueves 11 de marzo a las 18:00." The date is right, the person is not told that there is nothing on "sábado", and no rule reports it. Before, those 3 people got the safe text or another wrong day.
+- **It is one kind of mistake in four cases,** all from the same week. The 4 repaired replies come from two of them.
+- **It was also tried outside of the evals,** before the run: 4 made up replies with a wrong weekday, three tries each, and the 12 were repaired whole. That did not show the lost text, so a small trial is not enough.
+
+The message was committed before the run, in `b513a8f`, and it was measured once. The owner approved its text while the run was going, before seeing any result, and it was not changed after it.
+
 ## What did not change
 
 - **All of the gain in the appointments is the register.** The app asks for usted in both conditions. Without the layer, 32 of 57 replies had a word of tú in the first run and 31 in the second. With it, none in any run.
-- **In the first two runs no reply was repaired.** None of the 372 broke a rule with severity `error` of the ones that there were, so everything there, good and bad, comes from the instructions. In the third one, only `date-wrong-weekday` asked for repairs.
+- **In the first two runs no reply was repaired.** None of the 372 broke a rule with severity `error` of the ones that there were, so everything there, good and bad, comes from the instructions. In the other two, only `date-wrong-weekday` asked for repairs.
 - **It costs 275 more input tokens for each reply,** and it was 237 with the first version. The time is about the same.
 
 ## What the first version broke
@@ -153,7 +179,7 @@ The cases and the scorer were committed before running any model, in `eb41d88`. 
 ## What this does not prove
 
 - **One small model is one small model.** A bigger one may already keep the usted, and then there would be little to gain. It may also not copy the examples.
-- **62 cases are few, and three tries are not many.** A gap of two or three cases says nothing by itself, and the one in the appointments is three now. What holds it up is its cause, which can be counted: 31 replies with a word of tú against none.
+- **62 cases are few, and three tries are not many.** A gap of two or three cases says nothing by itself, and the one in the appointments is four now. What holds it up is its cause, which can be counted: 31 replies with a word of tú against none.
 - **Sinred's cases prove less.** Some rules of the layer come from the patterns that they use.
 - **The register is scored with word lists, and the layer looks for the same mistakes.** The lists were written apart, but by the same agent.
 - **The scorer does not read.** It passes "Si tiene dudas, le escribimos o le llamamos", which changes who has to write, and "Ustedes pueden venir", said to one person.
