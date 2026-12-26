@@ -114,9 +114,23 @@ The package was checked with Node 20 first in the path. `npm` came from a versio
 **Noticed** by the gate.
 **Rule:** every new check is broken on purpose before it is trusted. This one, the package, the README and the example were broken in 28 ways, and 27 failed. The other one was a wrong path to the types, which TypeScript finds anyway.
 
+### A free name that npm did not accept
+
+`es-mx` answered 404, and so did the same name with other punctuation, so it looked free. When the owner published, npm refused it for being too similar to `esm`. That filter only runs on a real publish. The package is now `@isaimartinez/es-mx`.
+
+**Noticed** by the owner, in the last step.
+**Rule:** a 404 says that nobody has the name, not that npm will give it. A name under the user of the account avoids that filter.
+
+### The last command had never been run as it was written
+
+`npm publish --dry-run` stopped twice, for two different reasons. The agent had tried it with `--ignore-scripts`, to go faster, and had run its checks apart. The second time, the option `--dry-run` reached the `npm pack` that the check of the package runs inside, and it left no tarball.
+
+**Noticed** by the owner, following the steps of [`publishing.md`](publishing.md).
+**Rule:** the steps for somebody else are tried exactly as they are written. The shortcut skipped the part that was broken.
+
 ### Two tests that failed only in a real terminal
 
-`npm publish --dry-run` stopped, although the same tests had passed in CI and in every run of the agent. In a terminal, `node --test` asks for colors, and two tests of the README compared a text that now had color codes inside.
+The first time that `npm publish --dry-run` stopped, the same tests had passed in CI and in every run of the agent. In a terminal, `node --test` asks for colors, and two tests of the README compared a text that now had color codes inside.
 
 **Noticed** by the owner, in the last step before publishing.
 **Rule:** what the owner will run in a terminal is tried in a terminal. CI does not have one.

@@ -7,7 +7,7 @@ Nothing here runs by itself. CI has no token for npm, and only the owner publish
 ## Before the first time
 
 - An npm account with two-factor authentication.
-- The name `es-mx` was free on 2026-12-25, and so were `esmx`, `es_mx` and `es.mx`. npm can still refuse a name when publishing.
+- The package is `@isaimartinez/es-mx`, under the npm account of the owner. npm refused `es-mx`: [decision 1](decisions.md#1-name).
 
 ## Steps
 
@@ -46,7 +46,7 @@ npm publish --access public
 ## After
 
 ```bash
-npm view es-mx version
+npm view @isaimartinez/es-mx version
 ```
 
 ```bash
@@ -57,6 +57,6 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Then, in an empty folder, `npm install es-mx` and the first snippet of the README.
+Then, in an empty folder, `npm install @isaimartinez/es-mx` and the first snippet of the README.
 
 For the next versions, change `version` in `package.json` with `npm version`, in a pull request.

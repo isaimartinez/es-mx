@@ -1,4 +1,4 @@
-// For what is run as a user would run it, such as the example and the README: `es-mx` is the source and
+// For what is run as a user would run it, such as the example and the README: the package is the source and
 // not the last build, and nothing reaches the network. Used with `node --import`.
 // @ts-expect-error: the types are those of Node 20, and this only runs with the tests, on Node 24.
 import { registerHooks } from "node:module";
@@ -8,8 +8,8 @@ import { registerHooks } from "node:module";
 registerHooks({
   /** @param {string} specifier @param {object} context @param {Next} next */
   resolve: (specifier, context, next) => {
-    const [, path] = /^es-mx(\/.+)?$/.exec(specifier) ?? [];
-    if (path === undefined && specifier !== "es-mx") return next(specifier, context);
+    const [, path] = /^@isaimartinez\/es-mx(\/.+)?$/.exec(specifier) ?? [];
+    if (path === undefined && specifier !== "@isaimartinez/es-mx") return next(specifier, context);
     return next(new URL(`../src${path ?? "/index"}.ts`, import.meta.url).href, context);
   },
 });

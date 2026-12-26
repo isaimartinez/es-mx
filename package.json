@@ -1,5 +1,5 @@
 {
-  "name": "es-mx",
+  "name": "@isaimartinez/es-mx",
   "version": "0.1.0",
   "description": "A Mexican Spanish layer on top of any language model: it reads what people write, checks each reply and asks for a repair",
   "keywords": [
@@ -46,6 +46,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "typecheck": "tsc",
     "lint": "biome check --error-on-warnings .",

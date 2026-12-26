@@ -5,8 +5,8 @@
 //
 // Without --model it needs no key, no network and no model.
 import { parseArgs } from "node:util";
-import { createLayer } from "es-mx";
-import { openaiCompatible } from "es-mx/providers/openai-compatible";
+import { createLayer } from "@isaimartinez/es-mx";
+import { openaiCompatible } from "@isaimartinez/es-mx/providers/openai-compatible";
 import { fromTheApp, now, office, system, turns } from "./medical-office.data.mjs";
 
 const { values } = parseArgs({
@@ -15,7 +15,7 @@ const { values } = parseArgs({
 
 /** Anything with a `generate` like this one is a provider. This one reads its lines. */
 const script = turns.flatMap(({ scripted }) => scripted);
-/** @type {import("es-mx").Provider} */
+/** @type {import("@isaimartinez/es-mx").Provider} */
 const scripted = {
   generate: async () => {
     const text = script.shift();
@@ -36,7 +36,7 @@ const show = (label, text) => console.log(`  ${label.padEnd(11)} ${text}`);
 
 /**
  * What the app sends for one message.
- * @param {import("es-mx").Message[]} conversation
+ * @param {import("@isaimartinez/es-mx").Message[]} conversation
  * @param {string} message
  */
 async function answer(conversation, message) {
@@ -87,7 +87,7 @@ console.log(
     : "The replies of the model are SCRIPTED, with mistakes on purpose. No model runs here.",
 );
 
-/** @type {import("es-mx").Message[]} */
+/** @type {import("@isaimartinez/es-mx").Message[]} */
 const conversation = [];
 for (const { says } of turns) {
   console.log(`\nPerson: ${says}`);

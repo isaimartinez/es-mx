@@ -12,6 +12,8 @@ On 2026-12-23 none of the three existed on npm or under `isaimartinez` on GitHub
 | `capa-mx` | "Capa" means layer, which is what it is | Says nothing to someone who does not speak Spanish |
 | `ahorita` | Easy to remember, and it is the best example of the problem: it can mean now, later or never | Does not say what it does |
 
+**On npm it is `@isaimartinez/es-mx`,** decided by the owner on 2026-12-25. When publishing, npm refused `es-mx` with a 403: "Package name too similar to existing package esm". The repository, the library and the command are still `es-mx`.
+
 ## 2. Modules
 
 | Module | Does | Depends on |
@@ -57,8 +59,8 @@ It looks for accents and a few common words, so Spanish with none of them goes u
 ## 4. Changes to the target API
 
 ```ts
-import { createLayer } from "es-mx";
-import { anthropic } from "es-mx/providers/anthropic";
+import { createLayer } from "@isaimartinez/es-mx";
+import { anthropic } from "@isaimartinez/es-mx/providers/anthropic";
 
 const layer = createLayer({
   register: "usted", // "usted" | "tu" | "auto"
