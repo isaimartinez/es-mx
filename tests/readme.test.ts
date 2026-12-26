@@ -67,7 +67,7 @@ test("the example also takes a model, and does not read the script then", () => 
 });
 
 test("the figures of the README are the ones of the last run", () => {
-  const file = "Qwen3-4B-Instruct-2507-4bit.described-rules.exact-weekday";
+  const file = "Qwen3-4B-Instruct-2507-4bit.described-rules.whole-reply";
   const saved = JSON.parse(readFileSync(new URL(`../results/${file}.json`, import.meta.url), "utf8"));
   assert.equal(nameOf(saved), file);
   const scores = scoreRun(saved, loadCases());
@@ -92,9 +92,11 @@ test("the figures of the README are the ones of the last run", () => {
   const repaired = repairs.filter(({ effect }) => effect === "saved").length;
   assert.ok(readme.includes(`It stopped ${repairs.length} replies, and ${repaired} were repaired well`));
   const wrongDay = repairs.filter(({ reply }) => reply.ok && reply.reasons.some(({ kind }) => kind === "invented"));
-  const lost = repairs.filter(({ reply }) => reply.ok && reply.reasons.length > 0).length - wrongDay.length;
+  const opposite = repairs.filter(({ reply }) => reply.ok && reply.reasons.length > 0).length - wrongDay.length;
   assert.ok(
-    readme.includes(`In ${lost} the date was fixed and the rest of the reply was lost, ${wrongDay.length} went`),
+    readme.includes(
+      `${opposite} went out saying two opposite things about the same day, ${wrongDay.length} went out with`,
+    ),
   );
   assert.ok(readme.includes(`another wrong day, and ${safeTexts} ended in the safe text`));
 

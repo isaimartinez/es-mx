@@ -157,6 +157,20 @@ The message of the rule now says which day to write. In a trial with 4 made up r
 **Noticed** by reading each repair next to its first attempt.
 **Rule:** a trial written to try a fix says that it can work. How often it does comes from the cases that were there before.
 
+### The trial did not look like the app
+
+The lost text did not appear in 24 tries with longer replies. It appeared in 13 of 42 when the trial got instructions from an app, such as a limit of words, as the evals have. With that, the new text could be chosen on some replies and confirmed on others.
+
+**Noticed** by comparing what the model gets in the trial and in the evals.
+**Rule:** reproduce the failure before fixing it. A trial that cannot fail does not choose anything.
+
+### The scorer passed a reply that contradicts itself
+
+"Martes 16 no tiene horarios abiertos. Su atención será el martes 16" counted as saved. The score was 10 of 19, and it is 9.
+
+**Noticed** by reading the 9 repairs, also the ones that passed.
+**Rule:** when a change is good for the score, read what passed too.
+
 ## What kept it honest
 
 - **Cases before models.** They were committed before the first run.

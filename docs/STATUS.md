@@ -136,16 +136,17 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 ### After phase 5: the message that says what to write
 
-- When the date is a known one and only the weekday can be wrong, the message of `date-wrong-weekday` gives the exact text: "escribe «miércoles 17 de marzo»". When there is a doubt, it is the one from before. [`rules.md`](rules.md#dates-and-money) says how it decides.
-- **Measured with Qwen3 4B:** of the 9 replies that the rule stops, 4 are repaired well, and before it was none. In 3 more the date is right and the rest of the reply is lost. The replies that pass go from 29 to 33 of 57. See [the results](../results/README.md#the-message-that-says-what-to-write).
+- When the date is a known one and only the weekday can be wrong, the message of `date-wrong-weekday` gives the exact change and asks to copy the rest: "cambia solo «jueves 17 de marzo» por «miércoles 17 de marzo»". When there is a doubt, it is the one from before. [`rules.md`](rules.md#dates-and-money) says how it decides.
+- **Measured with Qwen3 4B:** of the 9 replies that the rule stops, 6 are repaired well, and with the message of 0.1.0 it was none. The replies that pass go from 29 to 35 of 57. A first version, without asking for a copy, repaired 4 and lost the rest of the reply in 3. See [the results](../results/README.md#the-message-that-asks-for-a-copy).
+- **What still fails:** one reply says two opposite things about the same day, one goes out with another wrong day, and one ends in the safe text. With another kind of mistake in the same reply, the repair fails more.
+- The scorer now catches a reply that says that there is nothing on the date that it offers.
 - The new code was broken on purpose in 18 ways, and each one made a test fail.
 
-**Approved by the owner on 2026-12-25:** the new text in `src/data/messages.ts`, before seeing the result.
+**Approved by the owner on 2026-12-25:** the new text in `src/data/messages.ts`, in its two versions, before seeing the result of each one.
 
 **Waiting for the owner:**
 
 - **Publishing it as 0.1.1.** The version in `package.json` is still 0.1.0.
-- **The replies that come back with only the date.** The repair could ask more clearly for the whole message. It is new Spanish to approve, and it has to be measured again.
 
 ### Details that are easy to lose
 
