@@ -22,11 +22,12 @@ export const messages = {
   "english-word": (found, hint) => `«${found}» está en inglés.${instead(hint)}`,
   "date-month-first": (found) => `«${found}» tiene el mes primero. En México va primero el día.`,
   "date-ambiguous": (found) => `«${found}» se puede leer de dos maneras. Escribe el mes con letra.`,
+  // It asks for a copy because, told only what to write, Qwen3 4B sometimes sent back just the date.
   "date-wrong-weekday": (found, hint, fix) =>
     `«${found}» no existe: ${hint}. ${
       fix === undefined
         ? "Revisa cuál de los dos está mal, el día de la semana o la fecha."
-        : `Cambia solo el día de la semana: escribe «${fix}» y deja lo demás igual.`
+        : `Copia tu mensaje completo, desde la primera oración, y cambia solo «${found}» por «${fix}».`
     }`,
   "money-usd": (found) => `«${found}» está en dólares, y nadie habló de dólares.`,
   "number-format": (found, hint) => `«${found}» usa el formato de otros países. En México se escribe «${hint}».`,
