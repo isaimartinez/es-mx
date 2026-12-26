@@ -38,19 +38,23 @@ npm publish --dry-run
 **This one is public, and a version number can never be used twice:**
 
 ```bash
-npm publish --access public
+npm publish
 ```
 
 `prepublishOnly` runs the types, the linter, the tests, the gate for English and the check of the package first, and stops if one fails.
 
 ## After
 
+npm needs a few minutes. The first time it served `0.0.0-stage` for a bit more than a minute, an empty package that installs without an error. Wait until this answers with the new version:
+
 ```bash
 npm view @isaimartinez/es-mx version
 ```
 
+The tag goes on the commit that was published:
+
 ```bash
-git tag v0.1.0
+git tag v0.1.0 6b8e7f5
 ```
 
 ```bash

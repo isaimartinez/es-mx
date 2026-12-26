@@ -37,8 +37,6 @@ npm install @isaimartinez/es-mx
 
 Only the package has the longer name, because npm does not accept `es-mx`: it is too similar to `esm`. The command is still `es-mx`.
 
-If npm answers 404, the first version is not published yet. [Use a clone](#from-a-clone) in the meantime.
-
 The package is ESM only. Save the examples below as `.mjs` files.
 
 ## Check a reply

@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phases 0 to 4 are merged. Phase 5, the last one, is done in the branch `feat/publish`. It waits for the owner's yes to push it, and then to publish on npm.
+**Now:** every phase is done. [`@isaimartinez/es-mx` 0.1.0](https://www.npmjs.com/package/@isaimartinez/es-mx) was published on npm on 2026-12-25, from the commit `6b8e7f5`, which has the tag `v0.1.0`.
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -24,7 +24,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 | **2. `understand`**, done | Times, rest days, money and IDs, each with `confidence` and, if ambiguous, `clarify` | Table tests with a fixed `now`, and every official rule has its source |
 | **3. `reply`**, done | The instructions, two providers, and generate, check, repair, fall back | Tests with a fake provider that fails on purpose and then gets it right. Attempts, latency and tokens are recorded |
 | **4. Measure**, done | Sinred's 43 Spanish cases and 15 to 20 new ones, with and without the layer, on Qwen3 4B. Claude Haiku 5.5 was left out by the owner | Real results in `results/`, and a summary that says so if the layer does not help |
-| **5. Publish**, done in the branch | README, a simulated conversation in `examples/`, CI with a badge, `docs/agent-log.md`, and the package ready | Anyone can install it and run the example by following the README. `npm publish` waits for the owner's yes |
+| **5. Publish**, done | README, a simulated conversation in `examples/`, CI with a badge, `docs/agent-log.md`, and the package ready | Anyone can install it and run the example by following the README. The owner publishes |
 
 ### What phase 1 left
 
@@ -127,19 +127,17 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - **CI** in `.github/workflows/ci.yml`: types, lint, build, tests and `npm run english`, and `npm run check:package` on Node 20 and 24. It has no secrets, it can only read, and its actions are pinned to a commit.
 - **[The agent log](agent-log.md)** and **[the steps to publish](publishing.md)**.
 - **The package is `@isaimartinez/es-mx`,** because npm refused `es-mx`. The command is still `es-mx`.
+- **0.1.0 was installed from npm** in empty folders, on Node 20.20.2 and 24.24.0. The snippets of the README that print something, the example and the command work, and it brings no other package.
 - `src/` did not change, so the last run in `results/` is still the one of this code.
 - The new checks were broken on purpose in 28 ways, and 27 made one fail. A wrong path to the types passes, because TypeScript finds them next to the code.
 
 **Not verified:**
 
-- CI has never run. It can only be seen green after a push.
 - The README was tried with `mlx_lm.server` and not with Ollama, which is not installed here.
 - `anthropic` has still only been tested with a mocked transport.
 
 **Waiting for the owner:**
 
-- The push, the pull request, the merge and `npm publish`, each with its own yes.
-- The description of the repository on GitHub, which still ends in "In planning."
 - **A repair message that asks for the exact weekday** when the date is in the facts and only the weekday is wrong. It changes `src/`, so it needs new Spanish to approve and a new run. It is not part of this phase.
 
 ### Details that are easy to lose
