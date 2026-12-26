@@ -14,6 +14,13 @@ const dayAndMonth = ({ day, month, year }: SpokenDate) =>
 /** "jueves 11 de marzo" */
 export const sayDate = (date: SpokenDate) => `${weekdays[date.weekday]} ${dayAndMonth(date)}`;
 
+/** Any date with another weekday: "Jueves, 17 de marzo" is "Miércoles, 17 de marzo". The rest stays the same. */
+export const withWeekday = (found: string, weekday: number) =>
+  found.replace(/^\p{L}+/u, (said) => {
+    const name = weekdays[weekday] ?? said;
+    return /^\p{Lu}/u.test(said) ? `${name[0]?.toUpperCase()}${name.slice(1)}` : name;
+  });
+
 /** "el 17 de marzo de 2027 es miércoles" */
 export const sayWeekday = (date: SpokenDate) => `el ${dayAndMonth(date)} es ${weekdays[date.weekday]}`;
 

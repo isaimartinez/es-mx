@@ -11,11 +11,15 @@ type Span = { start: number; end: number };
 export type DateMention = Span & { weekday?: number; day?: number; month?: number; year?: number };
 /** `minutes` are the times of the day it can be: "4:30" is 4:30 or 16:30, and "4:30 pm" only 16:30. */
 type TimeMention = Span & { hour: number; minutes: number[]; inWords: boolean };
+/** A date with its time, as in "2027-03-11T10:00". */
+type Moment = { date: DateMention; minutes: number[] };
 type NumberMention = Span & { value: string; isMoney: boolean };
 type Mentions = { dates: DateMention[]; times: TimeMention[]; numbers: NumberMention[] };
 
 export type Known = {
   dates: DateMention[];
+  /** Only the ones written together. "El jueves 11, de 9 a 14" does not say which hour is of which day. */
+  moments: Moment[];
   weekdays: Set<number>;
   times: Set<number>;
   numbers: Set<string>;
@@ -167,6 +171,10 @@ export function readKnown(facts: Facts, input = ""): Known {
   const { dates, times, numbers } = read(text);
   const known: Known = {
     dates,
+    moments: times.flatMap(({ start, minutes }) => {
+      const date = dates.find((other) => other.start === start);
+      return date ? [{ date, minutes }] : [];
+    }),
     weekdays: new Set(),
     times: new Set(times.flatMap(({ minutes }) => minutes)),
     numbers: new Set(numbers.map(({ value }) => value)),

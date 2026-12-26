@@ -272,6 +272,11 @@ test("a weekday that does not match its date is repaired, with the year of now",
   assert.deepEqual([result.text, result.repaired], [right, true]);
   assert.match(requests[1]?.messages.at(-1)?.content ?? "", /el 17 de marzo de 2027 es miércoles/);
 
+  // With the date in the facts, the model is told the exact change.
+  const known = fake(wrong, right);
+  await layerWith(known.provider).reply(asked, { facts: { openings: ["2027-03-17T18:00"] }, now });
+  assert.match(known.requests[1]?.messages.at(-1)?.content ?? "", /escribe «miércoles 17 de marzo»/);
+
   // Without now and without facts, nobody knows the year.
   const unknown = fake(wrong);
   assert.equal((await layerWith(unknown.provider).reply(asked)).text, wrong);

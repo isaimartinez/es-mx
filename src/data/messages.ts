@@ -1,6 +1,7 @@
-// What people read, one message per rule. `found` is the text that the rule points at.
+// What people read, one message per rule. `found` is the text that the rule points at, and `fix` is
+// what to write in its place, when there is no doubt.
 
-type Message = (found: string, hint?: string) => string;
+type Message = (found: string, hint?: string, fix?: string) => string;
 
 const instead = (hint?: string) => (hint === undefined ? "" : ` En México se dice «${hint}».`);
 
@@ -21,8 +22,12 @@ export const messages = {
   "english-word": (found, hint) => `«${found}» está en inglés.${instead(hint)}`,
   "date-month-first": (found) => `«${found}» tiene el mes primero. En México va primero el día.`,
   "date-ambiguous": (found) => `«${found}» se puede leer de dos maneras. Escribe el mes con letra.`,
-  "date-wrong-weekday": (found, hint) =>
-    `«${found}» no existe: ${hint}. Revisa cuál de los dos está mal, el día de la semana o la fecha.`,
+  "date-wrong-weekday": (found, hint, fix) =>
+    `«${found}» no existe: ${hint}. ${
+      fix === undefined
+        ? "Revisa cuál de los dos está mal, el día de la semana o la fecha."
+        : `Cambia solo el día de la semana: escribe «${fix}» y deja lo demás igual.`
+    }`,
   "money-usd": (found) => `«${found}» está en dólares, y nadie habló de dólares.`,
   "number-format": (found, hint) => `«${found}» usa el formato de otros países. En México se escribe «${hint}».`,
   "ungrounded-number": (found) => `«${found}» no aparece en los datos ni en la conversación.`,
