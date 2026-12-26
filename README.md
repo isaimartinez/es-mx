@@ -32,8 +32,10 @@ Every reply is saved, and [the results](results/README.md) say how they were mea
 ## Install
 
 ```bash
-npm install es-mx
+npm install @isaimartinez/es-mx
 ```
+
+Only the package has the longer name, because npm does not accept `es-mx`: it is too similar to `esm`. The command is still `es-mx`.
 
 If npm answers 404, the first version is not published yet. [Use a clone](#from-a-clone) in the meantime.
 
@@ -42,7 +44,7 @@ The package is ESM only. Save the examples below as `.mjs` files.
 ## Check a reply
 
 ```js
-import { createLayer } from "es-mx";
+import { createLayer } from "@isaimartinez/es-mx";
 
 const layer = createLayer({ register: "usted" });
 const facts = { openings: ["2027-03-11T10:00", "2027-03-11T16:30"] };
@@ -60,7 +62,7 @@ error spain-vosotros os
 warning ungrounded-number 11:15
 ```
 
-Each finding also has a `message` in Spanish. From the command line, without facts:
+Each finding also has a `message` in Spanish. From the command line, in a project that has it installed, and without facts:
 
 ```bash
 npx es-mx check "Vale, os confirmo la cita."
@@ -71,7 +73,7 @@ It exits with 1 if there is an error. `--file reply.txt` reads a file, and `--re
 ## Read a message
 
 ```js
-import { createLayer } from "es-mx";
+import { createLayer } from "@isaimartinez/es-mx";
 
 const layer = createLayer({ timezone: "America/Mexico_City" });
 const now = new Date("2027-03-09T10:00-06:00"); // A Tuesday
@@ -97,8 +99,8 @@ When something is ambiguous, `clarify` has the question to ask. It also reads mo
 With any server that has the API of OpenAI. This one is a local model in [Ollama](https://ollama.com):
 
 ```js
-import { createLayer } from "es-mx";
-import { openaiCompatible } from "es-mx/providers/openai-compatible";
+import { createLayer } from "@isaimartinez/es-mx";
+import { openaiCompatible } from "@isaimartinez/es-mx/providers/openai-compatible";
 
 const layer = createLayer({
   register: "usted",
@@ -118,8 +120,8 @@ If the reply has an error, such as "Vale, os confirmo la cita", the model is cal
 For Claude, install `@anthropic-ai/sdk` and set `ANTHROPIC_API_KEY`:
 
 ```js
-import { createLayer } from "es-mx";
-import { anthropic } from "es-mx/providers/anthropic";
+import { createLayer } from "@isaimartinez/es-mx";
+import { anthropic } from "@isaimartinez/es-mx/providers/anthropic";
 
 const layer = createLayer({ register: "usted", provider: anthropic({ model: "claude-haiku-5-5" }) });
 const { text, ok } = await layer.reply([{ role: "user", content: "¿tiene algo pa'l jueves?" }]);
@@ -198,7 +200,7 @@ npm pack
 ```
 
 ```bash
-npm install ../es-mx/es-mx-0.1.0.tgz
+npm install ../es-mx/isaimartinez-es-mx-0.1.0.tgz
 ```
 
 The tests need Node 24, because they run from the TypeScript source: `npm test`.

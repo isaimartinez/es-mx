@@ -20,8 +20,8 @@
     "allowJs": true,
     "checkJs": true,
     "paths": {
-      "es-mx": ["./src/index.ts"],
-      "es-mx/providers/*": ["./src/providers/*.ts"]
+      "@isaimartinez/es-mx": ["./src/index.ts"],
+      "@isaimartinez/es-mx/providers/*": ["./src/providers/*.ts"]
     }
   },
   "include": ["src", "tests", "evals", "examples", "scripts"]

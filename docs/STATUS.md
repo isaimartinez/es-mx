@@ -8,7 +8,7 @@
 
 | Question | Decision |
 | --- | --- |
-| Name | `es-mx` |
+| Name | `es-mx`. On npm it is `@isaimartinez/es-mx` since 2026-12-25. See [decision 1](decisions.md#1-name) |
 | Rules | The first 18 in [`rules.md`](rules.md). "Coger el teléfono" is a `warning`, and "conducir" passes |
 | Check digit of the CURP and the RFC | Left out until there is an official source for the formula. See [decision 9](decisions.md#9-the-curp-validator-is-written-from-scratch) |
 | `intents` in `understand` | Not returned. See [decision 4](decisions.md#4-changes-to-the-target-api) |
@@ -71,9 +71,9 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 ### What phase 3 left
 
-- `createLayer({ provider, tone, currency, maxAttempts }).reply(messages, { facts, now })` works, with the providers `es-mx/providers/anthropic` and `es-mx/providers/openai-compatible`.
+- `createLayer({ provider, tone, currency, maxAttempts }).reply(messages, { facts, now })` works, with the providers `@isaimartinez/es-mx/providers/anthropic` and `@isaimartinez/es-mx/providers/openai-compatible`.
 - **No real model has run yet.** Both providers were tested with a mocked transport only. Whether the layer improves the replies is not known until phase 4.
-- The built package was installed in an empty folder, without Anthropic's SDK, with 1.0.0 and with 1.25.0, on Node 20 and 24. Without the SDK, only `es-mx/providers/anthropic` fails to import.
+- The built package was installed in an empty folder, without Anthropic's SDK, with 1.0.0 and with 1.25.0, on Node 20 and 24. Without the SDK, only `@isaimartinez/es-mx/providers/anthropic` fails to import.
 - The pipeline, the instructions, the providers and the register of `auto` were broken on purpose in 95 ways, and each one made a test fail. The words of `informalAsks` and `formalAsks` were not removed one by one.
 - For phase 4: `attempts` has the findings, latency and tokens of each call, so the rules that saved a reply can be read from it. An attempt with `problem: "error"` is a failed call, not a bad reply, and should be counted apart. The instructions ask for Spanish always, so the cases about translation or the language of the reply can get worse with the layer.
 
@@ -126,6 +126,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 - **[`examples/`](../examples/medical-office.mjs)** has a simulated conversation, with scripted replies. It also takes a local model, and it was run once with Qwen3 4B.
 - **CI** in `.github/workflows/ci.yml`: types, lint, build, tests and `npm run english`, and `npm run check:package` on Node 20 and 24. It has no secrets, it can only read, and its actions are pinned to a commit.
 - **[The agent log](agent-log.md)** and **[the steps to publish](publishing.md)**.
+- **The package is `@isaimartinez/es-mx`,** because npm refused `es-mx`. The command is still `es-mx`.
 - `src/` did not change, so the last run in `results/` is still the one of this code.
 - The new checks were broken on purpose in 28 ways, and 27 made one fail. A wrong path to the types passes, because TypeScript finds them next to the code.
 

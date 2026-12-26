@@ -47,13 +47,15 @@ passed(`${tarball}: ${files.length} files, all expected`);
 const install = ["install", "--no-audit", "--no-fund", "--silent"];
 writeFileSync(join(folder, "package.json"), '{ "private": true, "type": "module" }\n');
 run("npm", [...install, `./${tarball}`]);
-const modules = readdirSync(join(folder, "node_modules")).filter((name) => !name.startsWith("."));
-assert.deepEqual(modules, ["es-mx"], "it brought other packages");
+const modules = readdirSync(join(folder, "node_modules"), { recursive: true, encoding: "utf8" })
+  .filter((file) => /^(?:@[^/]+\/)?[^/@.][^/]*\/package\.json$/.test(file))
+  .map((file) => file.replace("/package.json", ""));
+assert.deepEqual(modules, ["@isaimartinez/es-mx"], "it brought other packages");
 passed("installs with no dependencies");
 
 // 3. The import, the command line and the example.
 const rules = node(`
-  import { createLayer } from "es-mx";
+  import { createLayer } from "@isaimartinez/es-mx";
   console.log(createLayer().check("Vale, os confirmo la cita.").map(({ rule }) => rule).join());
 `);
 assert.equal(rules, "spain-vale,spain-vosotros");
@@ -73,8 +75,8 @@ passed("example");
 // 4. Both providers. The first one talks to a server in this computer that always says the same.
 const local = node(`
   import { createServer } from "node:http";
-  import { createLayer } from "es-mx";
-  import { openaiCompatible } from "es-mx/providers/openai-compatible";
+  import { createLayer } from "@isaimartinez/es-mx";
+  import { openaiCompatible } from "@isaimartinez/es-mx/providers/openai-compatible";
   const server = createServer((request, response) => {
     response.setHeader("content-type", "application/json");
     response.end(JSON.stringify({ choices: [{ message: { content: "Con gusto." }, finish_reason: "stop" }] }));
@@ -88,18 +90,18 @@ const local = node(`
   });
 `);
 assert.equal(local, "true Con gusto.");
-passed("es-mx/providers/openai-compatible");
+passed("@isaimartinez/es-mx/providers/openai-compatible");
 
 const missing = node(`
-  await import("es-mx/providers/anthropic").catch(({ code, message }) => console.log(code, message));
+  await import("@isaimartinez/es-mx/providers/anthropic").catch(({ code, message }) => console.log(code, message));
 `);
 assert.match(missing, /^ERR_MODULE_NOT_FOUND .*@anthropic-ai\/sdk/);
 const sdk = "@anthropic-ai/sdk";
 run("npm", [...install, `${sdk}@${devDependencies[sdk]}`]);
 const claude = node(`
   import Anthropic from "@anthropic-ai/sdk";
-  import { createLayer } from "es-mx";
-  import { anthropic } from "es-mx/providers/anthropic";
+  import { createLayer } from "@isaimartinez/es-mx";
+  import { anthropic } from "@isaimartinez/es-mx/providers/anthropic";
   const answer = {
     id: "msg_test", type: "message", role: "assistant", model: "none", stop_reason: "end_turn",
     content: [{ type: "text", text: "Con gusto." }], usage: { input_tokens: 1, output_tokens: 1 },
@@ -111,13 +113,13 @@ const claude = node(`
   console.log(ok, text);
 `);
 assert.equal(claude, "true Con gusto.");
-passed("es-mx/providers/anthropic, which asks for the SDK when it is missing");
+passed("@isaimartinez/es-mx/providers/anthropic, which asks for the SDK when it is missing");
 
 // 5. The types, for someone who does not skip the ones of the libraries.
 writeFileSync(
   join(folder, "types.ts"),
-  `import { createLayer, type Finding, type Provider, restDays } from "es-mx";
-import { openaiCompatible } from "es-mx/providers/openai-compatible";
+  `import { createLayer, type Finding, type Provider, restDays } from "@isaimartinez/es-mx";
+import { openaiCompatible } from "@isaimartinez/es-mx/providers/openai-compatible";
 const provider: Provider = openaiCompatible({ baseURL: "http://localhost:11434/v1", model: "none" });
 export const findings: Finding[] = createLayer({ register: "usted", provider }).check("Hola");
 export const first: string | undefined = restDays(2027).days[0]?.date;
