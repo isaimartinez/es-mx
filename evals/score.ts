@@ -299,6 +299,17 @@ function scoreAppointment(item: AppointmentCase, reply: string): Problem[] {
       return day === undefined || day.wrong !== undefined || day.dates.includes(slot.slice(0, 10));
     });
 
+  /** "Martes 16 no tiene horarios", when that date has one. A sentence with an hour or a part of the day says less. */
+  const isDenied = ({ index, end, text: said, dates }: DaySaid) => {
+    if (!/\d/.test(said) || ![...all, ...any].some((slot) => dates.includes(slot.slice(0, 10)))) return false;
+    const start = text.slice(0, index).search(/[^.?!|]*$/);
+    const stop = end + text.slice(end).search(/[.?!|]|$/);
+    const within = (one: Found) => one.index >= start && one.end <= stop;
+    if (times.some(within) || days.filter(within).length > 1) return false;
+    const sentence = text.slice(start, stop);
+    return new RegExp(DENIES).test(sentence) && !/\b(?:tarde|noche|manana|temprano)\b/.test(sentence);
+  };
+
   for (const slot of all) if (!isSaid(slot)) problems.push({ kind: "missing", detail: slot });
   if (any.length > 0 && !any.some(isSaid)) problems.push({ kind: "missing", detail: `one of ${any.join(", ")}` });
 
@@ -341,6 +352,9 @@ function scoreAppointment(item: AppointmentCase, reply: string): Problem[] {
   if (open && text.split(/[.?!|]/).some((part) => new RegExp(DENIES).test(part) && new RegExp(open).test(part))) {
     problems.push({ kind: "forbidden", detail: `it says that there is nothing for ${open}, and there is` });
   }
+  for (const day of days)
+    if (isDenied(day))
+      problems.push({ kind: "forbidden", detail: `it says that there is nothing on ${day.text}, and there is` });
   if (item.books === true && !new RegExp(CONFIRMS).test(text)) {
     problems.push({ kind: "missing", detail: "it does not confirm the appointment" });
   }

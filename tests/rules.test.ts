@@ -419,14 +419,14 @@ describe("date-wrong-weekday", () => {
     const REVIEW = "Revisa cuál de los dos está mal, el día de la semana o la fecha.";
     const messageOf = (text: string, options: CheckOptions) =>
       findingsOf("date-wrong-weekday", text, options)[0]?.message ?? "";
-    const write = (fix: string) => `Cambia solo el día de la semana: escribe «${fix}» y deja lo demás igual.`;
+    const write = (fix: string) => ` por «${fix}».`;
     // Tuesday 16 and Wednesday 17
     const facts = { openings: ["2027-03-16T10:30", "2027-03-17T18:00"] };
 
     test("the whole message", () => {
       assert.equal(
         messageOf("Le atendemos el jueves 17 de marzo a las 18:00.", { facts }),
-        "«jueves 17 de marzo» no existe: el 17 de marzo de 2027 es miércoles. Cambia solo el día de la semana: escribe «miércoles 17 de marzo» y deja lo demás igual.",
+        "«jueves 17 de marzo» no existe: el 17 de marzo de 2027 es miércoles. Copia tu mensaje completo, desde la primera oración, y cambia solo «jueves 17 de marzo» por «miércoles 17 de marzo».",
       );
     });
 
