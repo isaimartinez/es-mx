@@ -1,6 +1,6 @@
 {
   "name": "@isaimartinez/es-mx",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A Mexican Spanish layer on top of any language model: it reads what people write, checks each reply and asks for a repair",
   "keywords": [
     "es-mx",
