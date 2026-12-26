@@ -16,7 +16,8 @@ function run(...args: string[]) {
   const { status, stdout, stderr } = spawnSync(process.execPath, ["--import", "./tests/from-source.mjs", ...args], {
     cwd: root,
     encoding: "utf8",
-    env: { ...process.env, ANTHROPIC_API_KEY: "not-a-key" },
+    // In a terminal, `node --test` asks its children for colors, and they would be part of what is printed.
+    env: { ...process.env, ANTHROPIC_API_KEY: "not-a-key", FORCE_COLOR: "0" },
   });
   assert.equal(status, 0, stderr);
   return stdout;

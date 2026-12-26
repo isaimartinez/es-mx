@@ -114,6 +114,13 @@ The package was checked with Node 20 first in the path. `npm` came from a versio
 **Noticed** by the gate.
 **Rule:** every new check is broken on purpose before it is trusted. This one, the package, the README and the example were broken in 28 ways, and 27 failed. The other one was a wrong path to the types, which TypeScript finds anyway.
 
+### Two tests that failed only in a real terminal
+
+`npm publish --dry-run` stopped, although the same tests had passed in CI and in every run of the agent. In a terminal, `node --test` asks for colors, and two tests of the README compared a text that now had color codes inside.
+
+**Noticed** by the owner, in the last step before publishing.
+**Rule:** what the owner will run in a terminal is tried in a terminal. CI does not have one.
+
 ### The scripted example, with a real model
 
 The example runs with a script by default. When it was run once with Qwen3 4B, the first reply said "jueves 17 de marzo", the repair answered "miércoles 16 de marzo", and the person got the safe text. It is the same failure that the results describe, in a conversation that is not in the evals.
