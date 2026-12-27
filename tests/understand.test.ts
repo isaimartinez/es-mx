@@ -222,5 +222,14 @@ test("a long message made to be slow is not slow", () => {
 });
 
 test("a long message of approximate hours is not slow", () => {
-  notSlow(["tipo ", "tipo 5 ", "por ahí de ", "más o menos ", "mañana puedo como a ", "17 hrs "]);
+  notSlow([
+    "tipo ",
+    "tipo 5 ",
+    "por ahí de ",
+    "más o menos ",
+    "mañana puedo como a ",
+    "17 hrs ",
+    "el jueves puedo a las 5 ",
+    "puedo mejor ",
+  ]);
 });

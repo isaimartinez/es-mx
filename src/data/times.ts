@@ -94,5 +94,18 @@ export const beforeHour = [
   ...["puedo", "podria", "llego", "llegaria", "paso", "pasaria", "voy", "seria", "nos vemos", "mejor", "pero", "mismo"],
 ];
 
+/**
+ * Between a day and its hour they do not say another thing: "el jueves tengo cita a las 5". Each one is a
+ * single word, and any of them can follow another.
+ */
+export const betweenDayAndHour = [
+  ...["puedo", "podria", "podemos", "podriamos", "puede", "pueden", "ir", "llegar", "pasar", "venir", "asistir"],
+  ...["acudir", "ser", "estar", "llego", "llegaria", "llegamos", "paso", "pasaria", "pasamos", "voy", "vamos"],
+  ...["iria", "seria", "es", "sea", "estoy", "estaria", "tengo", "tiene", "tienen", "tendra", "tendran", "hay"],
+  ...["habra", "cita", "consulta", "lugar", "espacio", "algo", "disponible", "libre", "queda", "acomoda"],
+  ...["conviene", "gustaria", "quiero", "quisiera", "prefiero", "vemos", "quedamos", "mejor", "bien", "si", "solo"],
+  ...["nada", "mas", "ya", "yo", "me", "nos", "que", "la", "mi", "una"],
+];
+
 /** After "14 hrs" they say that it is how long, and not when: "14 hrs de ayuno". */
 export const afterDuration = ["sin", "con", "antes", "despues", "seguidas", "diarias", "al dia", "por dia", "del dia"];
