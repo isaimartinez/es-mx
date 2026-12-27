@@ -107,13 +107,21 @@ describe("the page", { concurrency: 6 }, () => {
     ] as const)
       for (const mode of ["check", "understand"])
         inPage(`${name}: nothing is wider than the screen, ${mode} ${state}`, size, async (page) => {
+          // On Linux and Windows the scrollbar of a computer takes some of the width, and on a Mac it does not.
+          if (size === DESKTOP)
+            await page.run(`(() => { const s = new CSSStyleSheet(); s.replaceSync('::-webkit-scrollbar { width: 15px }');
+              document.adoptedStyleSheets = [s]; })()`);
           await click(page, `#tab-${mode}`);
           await write(page, text);
           const wide = await page.run<string[]>(
-            `[...document.querySelectorAll('body *')].filter((e) => !e.closest('.only-read') && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80))`,
+            `[...document.querySelectorAll('body *')].filter((e) => !e.closest('.only-read') && e.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5).map((e) => e.outerHTML.slice(0, 80))`,
           );
           assert.deepEqual(wide, []);
-          assert.equal(await page.run("document.documentElement.scrollWidth"), size.width);
+          const { scrollWidth, clientWidth } = await page.run<{ scrollWidth: number; clientWidth: number }>(
+            "(({ scrollWidth, clientWidth }) => ({ scrollWidth, clientWidth }))(document.documentElement)",
+          );
+          assert.equal(clientWidth, size === DESKTOP ? size.width - 15 : size.width);
+          assert.equal(scrollWidth, clientWidth);
         });
   }
 

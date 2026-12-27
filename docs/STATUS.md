@@ -44,6 +44,7 @@
 - **The library needed no change.** `src/` is the same, and its 37 modules with the page run in Chrome and in Safari.
 - **The npm package did not grow.** `npm pack --dry-run` gives 77 files and 65,293 bytes, before and after.
 - Its tests run in CI, in their own job, in the Chrome of the runner. They cover the contrast, the keyboard, 375 px, the size of what is touched, and that nothing is sent or kept.
+- **Its CI job failed in the pull request, and it was merged like that.** The page was right: 4 tests took for granted that the scrollbar takes no room, as on a Mac, and on Linux it takes 15 px. They were fixed right after, and now they put that scrollbar on every system.
 - The page was broken on purpose in 28 ways. 4 passed at first, and tests were added for them. Now each one makes a test fail.
 - **Checked by hand only:** Safari on a simulated iPhone 18 Pro, with typing, a long text and the date picker. **Not checked:** a real phone, Firefox, and a screen reader.
 - The two typefaces weigh 648 kB, or 320 kB with gzip. A smaller format, WOFF2 with only the letters of Spanish and English, needs a tool that is not in this repository.
