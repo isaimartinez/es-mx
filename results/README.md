@@ -184,6 +184,20 @@ Without the layer, 16 of 57 replies about appointments had a time or a day that 
 
 They could not have had one. The 6 offer a real opening of a week that the person had ruled out, and the `ungrounded-*` rules only ask if a figure is in the facts. No reply with the layer about appointments offered a time that was not in them. It did happen in one of Sinred's cases, `register-choose`, where one reply asks to come "a las 9:00".
 
+## The rule about dates that do not exist in any year
+
+`date-impossible` reports "31 de febrero" and "31/02/2027". It was written on 2026-12-26, after every run here, and no model has run with it.
+
+It was run over the 1,860 saved replies of the five files, with all their attempts:
+
+| | Replies |
+| --- | --- |
+| With a date that it reports | 0 |
+| Of those, false alarms | 0 |
+
+- **It says nothing about how useful the rule is.** Qwen3 4B did not write one of these dates in any reply.
+- **Whether the repair works is not known.** The message asks not to make up another date, and no model has received it yet.
+
 ## What changed in the scorer after reading the replies
 
 The cases and the scorer were committed before running any model, in `eb41d88`. Reading the replies showed mistakes in both directions. Each one was fixed for both conditions, with a test, and the replies are the same:

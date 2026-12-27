@@ -1,6 +1,6 @@
 # Status
 
-**Now:** every phase is done, and [`@isaimartinez/es-mx` 0.1.1](https://www.npmjs.com/package/@isaimartinez/es-mx) is on npm, with a better repair message for wrong weekdays.
+**Now:** phase 1 of 0.2 is done, the rule about dates that do not exist. It is not published: [`@isaimartinez/es-mx` 0.1.1](https://www.npmjs.com/package/@isaimartinez/es-mx), the one on npm, has 19 rules and not this one. The next one is phase 2, the playground.
 
 | Version | Published | Commit and tag |
 | --- | --- | --- |
@@ -17,6 +17,26 @@
 | Rules | The first 18 in [`rules.md`](rules.md). "Coger el teléfono" is a `warning`, and "conducir" passes |
 | Check digit of the CURP and the RFC | Left out until there is an official source for the formula. See [decision 9](decisions.md#9-the-curp-validator-is-written-from-scratch) |
 | `intents` in `understand` | Not returned. See [decision 4](decisions.md#4-changes-to-the-target-api) |
+
+## Version 0.2
+
+| Phase | Work | State |
+| --- | --- | --- |
+| **1. Dates that do not exist** | `date-impossible`, in `check` | Done. See [what it left](#what-phase-1-of-02-left) |
+| **2. Playground** | Not started | Next |
+| **3. Publish 0.2.0** | Not started | |
+
+### What phase 1 of 0.2 left
+
+- **`date-impossible`,** an `error`, reports "31 de febrero" and "31/02/2027", with no facts. How it reads each date, what it accepts and what it misses is in [`rules.md`](rules.md#dates-and-money).
+- It uses the calendar of `understand`, `src/understand/calendar.ts`, as `date-wrong-weekday` already did. The parsers are still separate.
+- One date gives one finding: `ungrounded-date`, `ungrounded-number` and `date-month-first` leave it to this rule.
+- **Two small changes in other rules.** "3/4 de pulgada" is a fraction for `date-ambiguous` too. A date that does not exist, in the facts or in the message, no longer makes a weekday known: "31 de febrero de 2027" counted as a Wednesday.
+- **On the 1,860 saved replies, and their attempts, it reports nothing,** and the other rules give the same findings as before. So there are no false alarms there, and no proof that it helps either: that model did not make this mistake. See [the results](../results/README.md#the-rule-about-dates-that-do-not-exist-in-any-year).
+- **Not measured:** whether a model repairs one of these dates well with this message. The next run has the name "impossible-dates", from `evals/checks.ts`.
+- The new code was broken on purpose in 49 ways. 9 passed at first, and tests were added for them. Now each one makes a test fail.
+
+**Approved by the owner on 2026-12-26:** the name, the severity, the message in `src/data/messages.ts`, and the phrases that let a date pass, in `src/data/dates.ts`. "No existen", the plural, was added after that.
 
 ## Phases
 
