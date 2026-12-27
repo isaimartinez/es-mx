@@ -47,7 +47,7 @@
 - Its tests run in CI, in their own job, in the Chrome of the runner. They cover the contrast, the keyboard, 375 px, the size of what is touched, and that nothing is sent or kept.
 - **Its CI job failed in the pull request, and it was merged like that.** The page was right: 4 tests took for granted that the scrollbar takes no room, as on a Mac, and on Linux it takes 15 px. They were fixed right after, and now they put that scrollbar on every system.
 - The page was broken on purpose in 28 ways. 4 passed at first, and tests were added for them. Now each one makes a test fail.
-- **Checked by hand only:** Safari on a simulated iPhone 18 Pro, with typing, a long text and the date picker. **Not checked:** a real phone, Firefox, and a screen reader.
+- **Checked by hand only:** Safari on a simulated iPhone 18 Pro, with typing, a long text and the date picker. **Not checked:** Firefox, and a screen reader. A real phone was tried in phase 3.
 - The two typefaces weigh 648 kB, or 320 kB with gzip. A smaller format, WOFF2 with only the letters of Spanish and English, needs a tool that is not in this repository.
 
 **Approved by the owner on 2026-12-26, as a native speaker:** the look of the page and all its Spanish, in `playground/text.ts`. The texts that were not in the first images were approved after the merge.
@@ -60,8 +60,9 @@
 - **GitHub Pages has to be on before the job `pages` runs.** Its first run failed because the merge came first. It was turned on and that job ran again, with the same commit.
 - **The real page was checked** in Chrome, in the size of a phone and of a computer: both modes, both languages, nothing asked for outside of its folder, and its 44 files are the ones built from `main`.
 - **0.2.0 was installed from npm** in empty folders, on Node 24.24.0 and 25.2.1. Its code is the same as the build of `c688666`. The snippets of the README that check a reply and read a message print what it says, and the command works. The one for a local model ran against a scripted server, and the one for Claude only until it asks for the SDK. Node 20 was tried only in CI, before publishing.
+- **The owner tried the online page on a real phone,** and it was all right. Which phone and which browser was not written down.
 
-**Not verified:** the page on a real phone, in Firefox and with a screen reader, and the GIF on the page of npm, which asks who opens it to prove that they are a person.
+**Not verified:** the page in Firefox and with a screen reader, and the GIF on the page of npm, which asks who opens it to prove that they are a person.
 
 **Approved by the owner on 2026-12-26, as a native speaker:** the page says "Revisa qué día debe ir" for a date that does not exist. The message of the library is still "No inventes otra fecha", because it is for the model. See [decision 11](decisions.md#11-the-playground).
 
