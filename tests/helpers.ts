@@ -15,3 +15,11 @@ export const findingsOf = (rule: RuleId, text: string, options: CheckOptions = o
 /** What the rule points at, read from the original text with the span. */
 export const foundBy = (rule: RuleId, text: string, options?: CheckOptions): string[] =>
   findingsOf(rule, text, options).map(({ span }) => text.slice(span.start, span.end));
+
+/** Milliseconds of processor, and not of clock, so that other programs on a busy computer do not count. */
+export function cpuTime(work: () => void): number {
+  const start = process.cpuUsage();
+  work();
+  const { user, system } = process.cpuUsage(start);
+  return (user + system) / 1000;
+}

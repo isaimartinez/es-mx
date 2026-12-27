@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createLayer, type Finding } from "../src/index.ts";
+import { cpuTime } from "./helpers.ts";
 
 const layer = createLayer({ register: "usted" });
 const short = (findings: Finding[], text: string) =>
@@ -71,9 +72,10 @@ test("the same text gives the same findings twice", () => {
 });
 
 test("a long reply made to be slow is not slow", () => {
-  const start = performance.now();
-  for (const piece of ["1.250.", "a.", "1", '"a ', "[", "Ana de la "]) layer.check(piece.repeat(6000), { facts: {} });
-  assert.ok(performance.now() - start < 1500);
+  const spent = cpuTime(() => {
+    for (const piece of ["1.250.", "a.", "1", '"a ', "[", "Ana de la "]) layer.check(piece.repeat(6000), { facts: {} });
+  });
+  assert.ok(spent < 1500, `${spent} ms`);
 });
 
 test("an unknown register is an error, not a layer that finds nothing", () => {
