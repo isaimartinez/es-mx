@@ -49,9 +49,7 @@
 - **Checked by hand only:** Safari on a simulated iPhone 18 Pro, with typing, a long text and the date picker. **Not checked:** a real phone, Firefox, and a screen reader.
 - The two typefaces weigh 648 kB, or 320 kB with gzip. A smaller format, WOFF2 with only the letters of Spanish and English, needs a tool that is not in this repository.
 
-**Approved by the owner on 2026-12-26:** the look of the page, and the texts that were in its images.
-
-**Still for the owner to judge, as a native speaker,** all in `playground/text.ts`, because they came after that approval: "todo el día", "Del ... al ...", "Desde el ...", "Sin fecha", "Ningún dato entendido" and its explanation, the empty state of "Entender", the line about the first 100 findings, and the lines about IDs.
+**Approved by the owner on 2026-12-26, as a native speaker:** the look of the page and all its Spanish, in `playground/text.ts`. The texts that were not in the first images were approved after the merge.
 
 **For phase 3:** `site/` is what goes to GitHub Pages, and its paths are relative, so it works inside a folder. The README does not mention the page yet, because it goes in the npm package.
 
