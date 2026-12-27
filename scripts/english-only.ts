@@ -7,9 +7,17 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /** Where Spanish is the data: word lists, test cases, saved replies and the lines of the example. */
-export const DATA = [/^src\/data\//, /^tests\//, /^evals\/cases\//, /^results\//, /^examples\/[^/]+\.data\.mjs$/];
+export const DATA = [
+  /^src\/data\//,
+  /^tests\//,
+  /^evals\/cases\//,
+  /^results\//,
+  /^examples\/[^/]+\.data\.mjs$/,
+  /^playground\/text\.ts$/,
+  /^playground\/tests\//,
+];
 /** Not written by hand, or not in a language: hashes and names of packages. */
-const SKIPPED = [...DATA, /^package-lock\.json$/];
+const SKIPPED = [...DATA, /^package-lock\.json$/, /\.ttf$/];
 
 /** Names that have no English version, and the one prompt outside the data that a model reads. */
 const ALLOWED = [
@@ -18,6 +26,8 @@ const ALLOWED = [
   "Plan Técnico Fundamental de Numeración",
   "Norma Técnica sobre Domicilios Geográficos",
   "Eres un asistente útil.",
+  // The button that changes the language of the playground.
+  ">Español<",
 ];
 
 // Accents, and a few common words that English does not have. Spanish without any of them is not seen.

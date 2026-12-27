@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The browser itself refuses to send anything: connect-src is 'none'. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-text="pageTitle"></title>
+    <meta name="description" content="{{description}}" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 62'%3E%3Cpath d='M7 38C15 19 24 21 31 31S48 43 55 24' fill='none' stroke='%23C8005F' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="playground/styles.css" />
+    <!-- modules -->
+    <script type="module" src="playground/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <span class="name">es-mx</span>
+      <div class="languages" role="group" data-label="languages">
+        <button type="button" lang="es-MX" data-language="es" aria-pressed="true">Español</button>
+        <button type="button" lang="en" data-language="en" aria-pressed="false">English</button>
+      </div>
+    </header>
+
+    <main>
+      <h1 id="title" data-text="checkTitle"></h1>
+
+      <div class="work">
+        <div class="tabs" role="tablist" data-label="modes">
+          <button type="button" role="tab" id="tab-check" data-mode="check" aria-controls="sheet" aria-selected="true" data-text="checkMode"></button>
+          <button type="button" role="tab" id="tab-understand" data-mode="understand" aria-controls="sheet" aria-selected="false" tabindex="-1" data-text="understandMode"></button>
+        </div>
+
+        <div class="sheet" id="sheet" role="tabpanel" aria-labelledby="tab-check">
+          <fieldset class="options" id="register" aria-describedby="register-hint">
+            <legend data-text="register"></legend>
+            <div class="choices">
+              <label><input type="radio" name="register" value="auto" checked /><span data-text="auto"></span></label>
+              <label><input type="radio" name="register" value="tu" /><span data-text="tu"></span></label>
+              <label><input type="radio" name="register" value="usted" /><span data-text="usted"></span></label>
+            </div>
+            <p class="hint" id="register-hint" data-text="autoHint"></p>
+          </fieldset>
+
+          <div class="options" id="when" hidden>
+            <label for="now" data-text="now"></label>
+            <input type="datetime-local" id="now" min="2000-01-01T00:00" max="2099-12-31T23:59" required aria-describedby="now-hint" />
+            <button type="button" class="button" id="use-now" data-text="useNow"></button>
+            <p class="hint" id="now-hint" data-text="nowHint"></p>
+          </div>
+
+          <!-- The marks are drawn under the textarea, where the same text in `copy` says they go. -->
+          <div class="field" id="field" data-size="short">
+            <div class="marks" id="marks" aria-hidden="true"></div>
+            <div class="copy" id="copy" aria-hidden="true"></div>
+            <textarea id="text" lang="es-MX" rows="1" spellcheck="false" autocomplete="off" aria-describedby="summary"></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="button" id="other-example" data-text="otherExample"></button>
+            <button type="button" class="button" id="clear" data-text="clear"></button>
+          </div>
+        </div>
+
+        <div class="bar" id="bar" hidden>
+          <div class="bar-row">
+            <strong id="position"></strong>
+            <span class="bar-buttons">
+              <button type="button" class="button" id="previous" data-text="previous"></button>
+              <button type="button" class="button" id="next" data-text="next"></button>
+            </span>
+          </div>
+          <p id="current" aria-live="polite"></p>
+        </div>
+
+        <p class="privacy" data-text="privacy"></p>
+        <noscript><p class="privacy" data-text="noScript"></p></noscript>
+      </div>
+
+      <section class="notes" aria-labelledby="summary">
+        <h2 id="summary" aria-live="polite"></h2>
+        <p id="detail" hidden></p>
+        <ol id="notes"></ol>
+        <p id="more" hidden></p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="inside">
+        <section aria-labelledby="examples-title">
+          <h2 id="examples-title" data-text="tryExample"></h2>
+          <ul id="examples" lang="es-MX"></ul>
+        </section>
+        <div class="about">
+          <p data-text="limits"></p>
+          <p data-text="facts"></p>
+          <p data-text="source"></p>
+          <p class="links">
+            <a href="https://github.com/isaimartinez/es-mx" rel="noreferrer" data-text="code"></a>
+            <a href="https://github.com/isaimartinez/es-mx/blob/main/docs/rules.md" rel="noreferrer" data-text="rules"></a>
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -24,5 +24,6 @@
       "@isaimartinez/es-mx/providers/*": ["./src/providers/*.ts"]
     }
   },
-  "include": ["src", "tests", "evals", "examples", "scripts"]
+  "include": ["src", "tests", "evals", "examples", "scripts", "playground"],
+  "exclude": ["playground/app.ts"]
 }
