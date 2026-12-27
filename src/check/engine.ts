@@ -2,6 +2,7 @@ import { messages } from "../data/messages.ts";
 import { englishRules } from "./english.ts";
 import { formatRules } from "./formats.ts";
 import { type Facts, type Known, readKnown, ungroundedRules } from "./grounding.ts";
+import { impossibleRules } from "./impossible.ts";
 import { registerRules } from "./register.ts";
 import { rioplatenseRules } from "./rioplatense.ts";
 import { spainRules } from "./spain.ts";
@@ -64,6 +65,7 @@ export const rules: readonly Rule[] = [
   ...rioplatenseRules,
   ...englishRules,
   ...formatRules,
+  ...impossibleRules,
   ...weekdayRules,
   ...ungroundedRules,
 ];

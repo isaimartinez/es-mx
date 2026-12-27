@@ -259,6 +259,14 @@ describe("date-month-first", () => {
     ["Vence el 12/31/2026.", "12/31/2026"],
     ["Vence el 12-31-2026.", "12-31-2026"],
     ["Nos vemos el 3/25.", "3/25"],
+    ["Nos vemos el 2/29.", "2/29"],
+    ["Vence el 02/29/2028.", "02/29/2028"],
+    ["Venció el 02/29/00.", "02/29/00"],
+    // `date-impossible` does not read the ones with dots
+    ["Vence el 02.31.2027.", "02.31.2027"],
+    // It reports these, and one finding is enough
+    ["Vence el 02/31/2027."],
+    ["Vence el 02/29/27."],
     // False positives
     ["Su cita es el 25/03/2027."],
     ["Vence el 31 de diciembre de 2026."],
@@ -281,7 +289,106 @@ describe("date-ambiguous", () => {
     ["Tome 1/2 tableta cada 8 horas."],
     ["Lunes 1/2 tableta, y el martes 3/4 de tableta."],
     ["Su cita es el 05/05/2027."],
+    ["Use el tubo del 3/4 de pulgada."],
   ]);
+});
+
+describe("date-impossible", () => {
+  points("date-impossible", [
+    ["Su cita es el 31 de febrero.", "31 de febrero"],
+    ["Su cita es el 31 de febrero de 2027.", "31 de febrero de 2027"],
+    ["Su cita es el 31/02/2027.", "31/02/2027"],
+    ["Su cita es el 31 de abril de 2027.", "31 de abril de 2027"],
+    ["Su cita es el 31-02-2027.", "31-02-2027"],
+    ["Su cita es el 31/02/27.", "31/02/27"],
+    ["Nos vemos el 31/2.", "31/2"],
+    ['{ "fecha": 2027-02-31 }', "2027-02-31"],
+    ["Queda para 2027-02-30T10:00, si puede.", "2027-02-30T10:00"],
+    ["Febrero 30, 2027: cerrado.", "Febrero 30, 2027"],
+    ["- 31 de junio, 10:00\n- 30 de junio, 10:00", "31 de junio"],
+    ["Atendemos del 28 al 31 de abril.", "31 de abril"],
+    ["Vence el jueves 31 de abril de 2027.", "jueves 31 de abril de 2027"],
+    ["¿Le queda bien el 31 de noviembre?", "31 de noviembre"],
+    // February 29 needs a year that does not have it
+    ["Su cita es el 29 de febrero de 2027.", "29 de febrero de 2027"],
+    ["Su cita es el 29/02/2027.", "29/02/2027"],
+    ["Nació el 29 de febrero de 1900.", "29 de febrero de 1900"],
+    ["Su cita es el 29 de febrero."],
+    ["Su cita es el 29/2."],
+    ["Su cita es el 29 de febrero de 2028."],
+    ["Su cita es el 29/02/28."],
+    ["Pagó el 29 de febrero, 1500 pesos."],
+    ["Pagó el 29 de febrero, 2500 pesos."],
+    // Days and months that no month or year has
+    ["Su cita es el 32 de marzo.", "32 de marzo"],
+    ["Viernes 32 de marzo: cerrado.", "Viernes 32 de marzo"],
+    ["Su cita es el 32/03/2027.", "32/03/2027"],
+    ["Su cita es el 31/13/2027.", "31/13/2027"],
+    ["Su cita es el 13/32/2027.", "13/32/2027"],
+    ["Atendimos a 40 de marzo y a 35 de abril."],
+    ["En marzo 45, 2027 en total."],
+    ["Es la clave 32/03/27."],
+    ["Es la clave 31/13/27."],
+    // Month first, and still impossible
+    ["Su cita es el 02/31/2027.", "02/31/2027"],
+    ["Su cita es el 02/29/2027.", "02/29/2027"],
+    ["Su cita es el 03/25/2027."],
+    // It says that it does not exist
+    ["El 31 de febrero no existe. ¿Qué día sería?"],
+    ["El 30 y el 31 de febrero no existen."],
+    ["No existe el 31 de abril de 2027."],
+    ["El 31/02/2027 no es una fecha válida."],
+    ["El 31 de abril no es un día del calendario."],
+    ["No hay 31 de febrero."],
+    ["No hay un 31 de febrero."],
+    ["No hay el 31 de febrero que menciona."],
+    ["Febrero solo tiene 28 días, no se puede el 30 de febrero."],
+    ["Febrero solo tiene 29 días, no se puede el 30 de febrero."],
+    ["Abril sólo tiene 30 días, así que no puede ser el 31 de abril."],
+    ["«31 de febrero» no es una fecha que exista. ¿Qué día sería?"],
+    // Only in its own sentence, and not about something else
+    ["Ese horario no existe. Su cita es el 31 de febrero.", "31 de febrero"],
+    ["No hay lugar el 31 de febrero.", "31 de febrero"],
+    // Fractions, versions, measures, phones and counts
+    ["En abril 31 pacientes vinieron."],
+    ["Pagó $30 de febrero."],
+    ["Llegó a las 10:31 de abril."],
+    ["Tome 31/2 tabletas."],
+    ["El lunes 31/2 tabletas."],
+    ["Use el tubo del 31/4 de pulgada."],
+    ["Use la broca del 7/64."],
+    ["Es la versión 31.2.2027."],
+    ["Llame al 31-04-55."],
+    ["Su presión es 130/80."],
+    ["Fecha: 00/00/0000."],
+    ["Su cita es el 31 de marzo de 2027."],
+  ]);
+
+  test("the message does not give another date", () => {
+    const [finding] = findingsOf("date-impossible", "Su cita es el 31 de febrero de 2027.");
+    assert.equal(finding?.severity, "error");
+    assert.equal(
+      finding?.message,
+      "«31 de febrero de 2027» no existe en el calendario. No inventes otra fecha: usa una de los datos o de la conversación, o pregunta qué día sería.",
+    );
+  });
+
+  test("one date gives one finding", () => {
+    const facts = { openings: ["2027-03-11T10:00"] };
+    for (const date of [
+      ...["31 de febrero", "31 de febrero de 2027", "31/02/2027", "31 de abril de 2027", "02/31/2027"],
+      ...["32 de marzo", "31/13/2027", "miércoles 31 de febrero de 2027", "lunes 29 de febrero de 2027"],
+    ]) {
+      const found = check(`Su cita es el ${date}.`, { register: "usted", facts }).map(({ rule }) => rule);
+      assert.deepEqual(found, ["date-impossible"], date);
+    }
+    assert.deepEqual(check("El 31 de febrero no existe.", { register: "usted", facts }), []);
+  });
+
+  test("a date that the person wrote is still impossible", () => {
+    const input = "¿me agenda el 31 de febrero?";
+    assert.deepEqual(foundBy("date-impossible", "Su cita es el 31 de febrero.", { input }), ["31 de febrero"]);
+  });
 });
 
 describe("date-wrong-weekday", () => {
@@ -583,6 +690,8 @@ describe("ungrounded-date", () => {
     assert.deepEqual(given("abren de lunes a viernes?", "Sí, el miércoles abrimos."), []);
     assert.deepEqual(given("abren de lunes a viernes?", "El sábado también."), ["sábado"]);
     assert.deepEqual(given("el 1ro de mayo", "Queda el 1 de mayo."), []);
+    // March 3, which is where Date.UTC puts February 31, is a Wednesday
+    assert.deepEqual(given("el 31 de febrero de 2027", "Queda el miércoles."), ["miércoles"]);
   });
 });
 

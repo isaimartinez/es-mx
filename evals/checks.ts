@@ -12,9 +12,9 @@ export type Checks = {
 /**
  * Change it when a rule changes, and the next run starts again. "weekdays" is the first with `date-wrong-weekday`,
  * in "exact-weekday" its message says what to write when the date is a known one, and in "whole-reply" it also
- * asks to copy the rest.
+ * asks to copy the rest. "impossible-dates" adds `date-impossible`, and no model has run with it yet.
  */
-const NAME = "whole-reply";
+const NAME = "impossible-dates";
 
 const SRC = new URL("../src/", import.meta.url);
 

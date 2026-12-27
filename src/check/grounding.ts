@@ -1,5 +1,6 @@
-import { hourWords, months, numberWords, weekdays } from "../data/dates.ts";
+import { beforeShortDate, hourWords, months, numberWords, weekdays } from "../data/dates.ts";
 import { knownNames, shortTitles } from "../data/names.ts";
+import { canExist, exists } from "../understand/calendar.ts";
 import type { Match, Rule } from "./engine.ts";
 import { europeanNumbers, europeanToMexican, mentionsDollars, shortDate } from "./formats.ts";
 import { anyOf, compose, fold, wholeWords } from "./text.ts";
@@ -8,7 +9,14 @@ import { anyOf, compose, fold, wholeWords } from "./text.ts";
 export type Facts = string | number | boolean | null | undefined | readonly Facts[] | { readonly [key: string]: Facts };
 
 type Span = { start: number; end: number };
-export type DateMention = Span & { weekday?: number; day?: number; month?: number; year?: number };
+export type DateMention = Span & {
+  weekday?: number;
+  day?: number;
+  month?: number;
+  year?: number;
+  /** Written as a date, and no calendar has it. */
+  impossible?: true;
+};
 /** `minutes` are the times of the day it can be: "4:30" is 4:30 or 16:30, and "4:30 pm" only 16:30. */
 type TimeMention = Span & { hour: number; minutes: number[]; inWords: boolean };
 /** A date with its time, as in "2027-03-11T10:00". */
@@ -67,6 +75,32 @@ const TIME = wholeWords(
 const NUMBER = /(?<![\p{L}\d]|\p{L}-)\d+(?:[.,]\d+)*(?:\/\d+)?/gu;
 
 type Groups = Record<string, string | undefined>;
+type Shape = "digits" | "short" | "words" | "month-first";
+
+const AFTER_DATE_WORD = new RegExp(`(?<!\\p{L})${anyOf(beforeShortDate.map(fold))}\\s+$`, "u");
+/** "$30 de abril" and "10:31 de abril" have a figure that is not the day. */
+const AFTER_FIGURE = /(?:\$\s?|\d[:.,])$/;
+
+/** "29 de febrero, 1500 pesos" has no year. */
+const likelyYear = (year: number | undefined) => (year !== undefined && year >= 1900 && year < 2100 ? year : undefined);
+
+/** Whether it is written as a date, and not as something else that looks like one, and does not exist. */
+function isImpossible(
+  { weekday, day, month, year }: DateMention,
+  shape: Shape,
+  before: string,
+  found: string,
+): boolean {
+  if (!day || !month || canExist({ day, month, year: likelyYear(year) })) return false;
+  // "En abril 31 pacientes" says how many.
+  if (shape === "month-first") return day <= 31 && likelyYear(year) !== undefined;
+  if (shape === "words") {
+    return !AFTER_FIGURE.test(before) && (day <= 31 || weekday !== undefined || AFTER_DATE_WORD.test(before));
+  }
+  const inRange = day <= 31 && month <= 12;
+  // "7/64" can be a measure, and "31-04-55" a phone.
+  return shape === "short" ? inRange : /\d{4}/.test(found) || (inRange && !found.includes("-"));
+}
 
 function minutesOf(hour: number, minute: number, period: string | undefined): number[] {
   const at = (h: number) => h * 60 + minute;
@@ -93,7 +127,8 @@ export function read(source: string): Mentions {
     }
   };
 
-  const date = ({ weekday, day, month, year }: Groups, span: Span) => {
+  const date = (shape: Shape) => (groups: Groups, span: Span, found: string) => {
+    const { weekday, day, month, year } = groups;
     const mention: DateMention = { ...span };
     if (weekday !== undefined) mention.weekday = weekdays.indexOf(weekday);
     if (day !== undefined) mention.day = day === "primero" ? 1 : Number(day);
@@ -103,21 +138,26 @@ export function read(source: string): Mentions {
     if (year !== undefined) mention.year = Number(year.length === 2 ? `20${year}` : year);
     // Month first is a mistake that another rule reports. Here it is still the same date.
     if ((mention.month ?? 0) > 12) [mention.day, mention.month] = [mention.month ?? 0, mention.day ?? 0];
-    if ((mention.month ?? 1) > 12 || (mention.day ?? 1) > 31) return false;
+    if (isImpossible(mention, shape, text.slice(0, span.start), found)) mention.impossible = true;
+    else if ((mention.month ?? 1) > 12 || (mention.day ?? 1) > 31) return false;
     dates.push(mention);
     return true;
   };
 
-  take(ISO, (groups, span) => {
-    if (!date(groups, span)) return false;
+  take(ISO, (groups, span, found) => {
+    if (!date("digits")(groups, span, found)) return false;
     const { hour, minute } = groups;
     if (hour !== undefined) {
       times.push({ ...span, hour: Number(hour), minutes: [Number(hour) * 60 + Number(minute)], inWords: false });
     }
     return true;
   });
-  for (const pattern of [NUMERIC_DATE, SHORT_DATE, DAY_MONTH, MONTH_DAY, WEEKDAY_DAY, WEEKDAY_ALONE])
-    take(pattern, date);
+  take(NUMERIC_DATE, date("digits"));
+  take(SHORT_DATE, date("short"));
+  take(DAY_MONTH, date("words"));
+  take(MONTH_DAY, date("month-first"));
+  // Without a month, any day can exist.
+  for (const pattern of [WEEKDAY_DAY, WEEKDAY_ALONE]) take(pattern, date("words"));
 
   take(PHONE, (_, span, found) => {
     const digits = found.replace(/\D/g, "");
@@ -185,7 +225,8 @@ export function readKnown(facts: Facts, input = ""): Known {
   for (const { weekday, day, month, year } of dates) {
     if (weekday !== undefined) known.weekdays.add(weekday);
     // In UTC on both sides, so the time zone of the computer cannot move the day.
-    if (day && month && year) known.weekdays.add(new Date(Date.UTC(year, month - 1, day)).getUTCDay());
+    if (day && month && year && exists({ day, month, year }))
+      known.weekdays.add(new Date(Date.UTC(year, month - 1, day)).getUTCDay());
     for (const number of [day, year]) if (number !== undefined) known.numbers.add(String(number));
   }
   for (const { groups = {} } of folded.matchAll(WEEKDAY_RANGE)) {
@@ -264,7 +305,8 @@ export const ungroundedRules: readonly Rule[] = [
     find: ({ text, known }) =>
       known
         ? read(text)
-            .dates.filter((date) => !knowsDate(known, date))
+            // Another rule reports the ones that do not exist, and one is enough.
+            .dates.filter((date) => !date.impossible && !knowsDate(known, date))
             .map(span)
         : [],
   },

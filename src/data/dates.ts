@@ -13,10 +13,20 @@ export const beforeShortDate = [
 export const afterFraction = [
   ...["tableta", "tabletas", "pastilla", "pastillas", "cápsula", "comprimido", "ámpula", "dosis", "sobre"],
   ...["taza", "tazas", "cucharada", "cucharadita", "vaso", "litro", "kilo", "hora", "horas"],
+  ...["pulgada", "pulgadas"],
 ];
 
 /** After "jueves 17" they say that 17 is the day, and not how many: "jueves 17 personas". */
 export const afterDayNumber = ["a la", "a las", "es", "esta"];
+
+/** In the same sentence as a date, they say that it does not exist: "El 31 de febrero no existe". */
+export const deniesDate = [
+  ...["no existe", "no existen", "no es una fecha", "no es un dia"],
+  ...["solo tiene 28 dias", "solo tiene 29 dias", "solo tiene 30 dias"],
+];
+
+/** Right before a date, they say the same: "no hay 31 de febrero". */
+export const noSuch = ["no hay", "no hay el", "no hay un"];
 
 /** Each month with its short forms. */
 export const months: readonly (readonly string[])[] = [

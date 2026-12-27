@@ -22,6 +22,9 @@ export const messages = {
   "english-word": (found, hint) => `«${found}» está en inglés.${instead(hint)}`,
   "date-month-first": (found) => `«${found}» tiene el mes primero. En México va primero el día.`,
   "date-ambiguous": (found) => `«${found}» se puede leer de dos maneras. Escribe el mes con letra.`,
+  // It does not say how many days the month has, or a model could take the last one as the date.
+  "date-impossible": (found) =>
+    `«${found}» no existe en el calendario. No inventes otra fecha: usa una de los datos o de la conversación, o pregunta qué día sería.`,
   // It asks for a copy because, told only what to write, Qwen3 4B sometimes sent back just the date.
   "date-wrong-weekday": (found, hint, fix) =>
     `«${found}» no existe: ${hint}. ${
