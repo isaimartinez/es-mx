@@ -1,6 +1,6 @@
 # Status
 
-**Now:** 0.2 is finished. [`@isaimartinez/es-mx` 0.2.0](https://www.npmjs.com/package/@isaimartinez/es-mx) is on npm, with 20 rules, and the [playground](../playground/README.md) is [online](https://isaimartinez.github.io/es-mx/). A fix for `understand` has [its new readings](#approximate-hours-for-021) approved, and is not published yet: it will be 0.2.1. No other phase is planned.
+**Now:** 0.2 is finished. [`@isaimartinez/es-mx` 0.2.0](https://www.npmjs.com/package/@isaimartinez/es-mx) is on npm, with 20 rules, and the [playground](../playground/README.md) is [online](https://isaimartinez.github.io/es-mx/). 0.2.1 is ready and not published yet: it is a fix for how `understand` reads hours, with [its new readings](#approximate-hours-for-021) approved. No other phase is planned.
 
 | Version | Published | Commit and tag |
 | --- | --- | --- |
@@ -78,6 +78,8 @@
 **Approved by the owner on 2026-12-27, as a native speaker:** the new readings, with "tipo 5" alone returning nothing and "9 hrs" asking for the hour.
 
 **Still for the owner to judge:** the lists `roughly`, `beforeHour`, `afterDuration` and the new words of `countedThings`, in `src/data/times.ts`.
+
+**Long messages are read faster.** The text was copied once for each piece of time in it, and a test of speed failed by 68 ms on a busy computer. Now it is copied once for each kind of piece. On 62,682 texts, from the tests, the saved replies and made up at random, the readings are the same.
 
 **After that, the verb between a day and its hour:** "el jueves puedo a las 5" returned the whole Thursday, in `high`, and today at 5. Now it is one date, with a closed list of words that can be between them. 85 of its tests failed first, and the code was broken in 78 ways, which made a test fail each time. "El jueves puedo tipo 5" and "mañana puedo de 4 a 6", which asked for the hour, now have it.
 

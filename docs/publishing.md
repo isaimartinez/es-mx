@@ -53,20 +53,20 @@ npm view @isaimartinez/es-mx version
 
 Then, in an empty folder, `npm install @isaimartinez/es-mx` and the snippets of the README.
 
-The tag goes on the commit that was published, with its version, so nothing is merged into `main` between the two. For 0.2.0:
+The tag goes on the commit that was published, with its version, so nothing is merged into `main` between the two. For 0.2.1:
 
 ```bash
-git tag v0.2.0
+git tag v0.2.1
 ```
 
 ```bash
-git push origin v0.2.0
+git push origin v0.2.1
 ```
 
 The release on GitHub uses that tag. Its notes are short: what changed, and what is still not detected.
 
 ```bash
-gh release create v0.2.0 --verify-tag --title v0.2.0 --notes-file notes.md
+gh release create v0.2.1 --verify-tag --title v0.2.1 --notes-file notes.md
 ```
 
 For the next versions, change `version` in `package.json` with `npm version`, in a pull request. The README goes in the package, so it has to describe the new version before publishing.
