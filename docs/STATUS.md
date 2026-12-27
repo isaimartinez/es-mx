@@ -58,7 +58,7 @@
 - **The GIF is `docs/playground.gif`,** and `playground/record.ts` records it. It is not in the npm package.
 - **Left, in this order:** the merge with GitHub Pages turned on, looking at the real page, `npm publish` by the owner, trying 0.2.0 from npm in an empty folder, and then the tag and the release on the commit that was published.
 
-**For the owner to decide:** the page shows the messages that the library writes for the model. For "31 de febrero" it says "No inventes otra fecha", which sounds like a scolding to a person.
+**Approved by the owner on 2026-12-26, as a native speaker:** the page says "Revisa qué día debe ir" for a date that does not exist. The message of the library is still "No inventes otra fecha", because it is for the model. See [decision 11](decisions.md#11-the-playground).
 
 ## Phases
 

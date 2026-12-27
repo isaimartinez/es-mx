@@ -178,6 +178,7 @@ A static page in [`playground/`](../playground/README.md) that runs the library 
 | The marks are drawn under a normal `textarea` | It keeps the keyboard, the undo and the screen reader of the browser. An editable `div` has to rebuild them |
 | The underline is made of the marks that Spanish puts above its letters: the tilde for an error, the dieresis for a warning, and a plain line for a clear reading | Each one has its own shape, so it does not depend on color |
 | In English, each finding has a line in English and then the message of the library in Spanish | The messages exist only in Spanish, and translating them would be a change in the library |
+| `date-impossible` has its own message in the page, in `messagesForPeople` | The one of the library is an order to the model that repairs the reply, "No inventes otra fecha", and to a person it sounds like a scolding. The library did not change. Decided by the owner on 2026-12-26 |
 | A policy in the page, with `connect-src 'none'` | "Nothing is sent" is then something that the browser enforces, and a test checks it |
 | The two typefaces are in the repository, with their license, the OFL | Asking Google for them would tell it who opens the page |
 | `?lang=en` opens it in English | So the link can be shared. The text never goes in the address |

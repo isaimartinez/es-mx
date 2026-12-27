@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { messages } from "../../src/data/messages.ts";
+import { createLayer } from "../../src/index.ts";
 import { fill, modulesFrom } from "../build.ts";
 import { fromWall, toWall } from "../clock.ts";
 import { examples, labels, results, rulesInEnglish } from "../text.ts";
@@ -60,6 +61,15 @@ test("in English, each finding is explained and keeps its message in Spanish", (
   ]);
   assert.equal(note?.kind, "Error, rule spain-vale");
   assert.deepEqual(Object.keys(rulesInEnglish).sort(), Object.keys(messages).sort());
+});
+
+test("a date that does not exist is explained to the person, and not to the model", () => {
+  const text = "Su cita es el 31 de febrero.";
+  const forPeople = "«31 de febrero» no existe en el calendario. Revisa qué día debe ir.";
+  for (const language of ["es", "en"] as const)
+    assert.equal(checkView(text, "auto", language).notes[0]?.lines.at(-1)?.text, forPeople);
+  // The library keeps its own message, which is the one that a repair needs.
+  assert.match(createLayer().check(text)[0]?.message ?? "", /No inventes otra fecha/);
 });
 
 test("a reading says what was understood, and what to ask", () => {
