@@ -62,6 +62,8 @@ In all of these, **now is Tuesday, March 9, 2027, at 10:00 in Mexico City.** The
 | "el 15" | 2027-03-15 | low | "¿Sería el lunes 15 de marzo?" |
 | "el jueves a las 5" | 2027-03-11 17:00 | medium | "¿Sería el jueves 11 de marzo, a las 5 de la tarde?" |
 | "el jueves como a las 5", "el jueves tipo 5", "el jueves a eso de las 5", "el jueves por ahí de las 5" | 2027-03-11 17:00 | medium | "¿Sería el jueves 11 de marzo, a las 5 de la tarde?" |
+| "el jueves puedo a las 5", "el jueves tengo cita a las 5", "a las 5 puedo el jueves" | 2027-03-11 17:00 | medium | "¿Sería el jueves 11 de marzo, a las 5 de la tarde?" |
+| "el jueves puedo en la tarde" | 2027-03-11 12:00 to 19:00 | high | |
 | "el jueves tipo 5 de la tarde", "el jueves tipo 5 pm" | 2027-03-11 17:00 | high | |
 | "a eso de las 5", "por ahí de las 5", "tipo 5 de la tarde", "tipo 5 pm" | 2027-03-09 17:00 | medium | "¿Sería hoy, a las 5 de la tarde?" |
 | "el jueves 17 hrs", "el jueves a las 17 hrs" | 2027-03-11 17:00 | high | |
@@ -83,7 +85,7 @@ In all of these, **now is Tuesday, March 9, 2027, at 10:00 in Mexico City.** The
 
 ### The choices behind them
 
-None of these comes from an official source. The owner, a native speaker, approved them on 2026-12-23, and the two about the question of an hour and a time ruled out, which came later, on 2026-12-24. The last three, about hours that are not exact, were approved on 2026-12-27.
+None of these comes from an official source. The owner, a native speaker, approved them on 2026-12-23, and the two about the question of an hour and a time ruled out, which came later, on 2026-12-24. The last three, about hours that are not exact, were approved on 2026-12-27. The one about a verb is also of 0.2.1, and the owner has not approved it yet.
 
 - **"El próximo jueves" and "el jueves que viene"** are the nearest Thursday. If it is in this same week, some people mean the one after, so it asks. If it is already in the next week, both readings agree and it does not. That is why "el lunes que viene" never asks: the next Monday is always in the next week.
 - **The week starts on Monday.** On a Sunday, "la semana que viene" starts the next day.
@@ -99,6 +101,7 @@ None of these comes from an official source. The owner, a native speaker, approv
 - **A time that the person rules out,** as in "el jueves no puedo", keeps its `start` and `end`. It is `low`, and the question asks if that is the time that does not work. An app must not offer it.
 - **An hour that is not exact** is read as the exact one: "tipo", "a eso de", "por ahí de", "alrededor de", "cerca de", "más o menos" and "aproximadamente" do the same as "como". `text` has those words, so an app can see them.
   - "Tipo 5" needs a day, a part of the day, "pm" or minutes. Alone it returns nothing, because it can be a kind of anything, as in "diabetes tipo 2". After a word that is not in a closed list, it is not an hour either.
+- **A verb between a day and its hour** does not split them: "el jueves puedo a las 5", "mañana tengo cita a las 5". The words that can be there are a closed list, `betweenDayAndHour` in `src/data/times.ts`. It does not join them if the day is ruled out, as in "no puedo el jueves, puedo a las 5", or if there is more than one day, as in "hasta el jueves puedo a las 5".
 - **"17 hrs" is an exact hour,** from 13 to 23. "9 hrs" can also be how long something takes, so after a day it asks for the hour, and alone it returns nothing. "14 hrs de ayuno" is not an hour.
 - **A number right after a day that nobody understood** makes a `high` day `medium`, and the question is for the hour, or for the day if there are many. A day that already had a question keeps it. "Right after" allows a few words between them, such as "puedo" and "como", and a number that counts something in the list, as in "mañana 2 estudios", does not lower anything.
 
@@ -156,7 +159,7 @@ Only the format is checked, and that the date inside exists. **It does not say t
 - **Weekdays that repeat:** "los jueves" and "de lunes a viernes" return nothing.
 - **Hours that count something not in the list:** "a las 3 señoras" and "el jueves tipo 5 amigos" are read as an hour. "Mañana 2 cosas" asks for the hour.
 - **A number that is not right after the day.** In "el jueves somos 5", "mañana traigo 500" and "el jueves, cita 5", the day stays `high`. So does "mañana una", because "una" is also an article.
-- **An hour after a verb.** "El jueves puedo a las 5" returns the whole Thursday, in `high`, and "a las 5" apart, as the one of today. With "tipo 5" it asks for the hour.
+- **Other words between a day and its hour.** "El jueves salgo a las 5" and "el jueves tengo junta a las 5" return the whole Thursday, in `high`, and "a las 5" apart, as the one of today. So do "el jueves no puedo a las 5" and "hasta el jueves puedo a las 5", with their own confidence.
 - **Two hours to choose from.** In "el jueves tipo 5 o 6", only the 5 is read.
 - **Noon that is not exact:** "el jueves tipo mediodía" returns the whole day, and "a eso del mediodía" is read apart from its day.
 - **Counting in hours after a day.** "Hoy en 2 horas" asks for the hour, and does not add the two.
