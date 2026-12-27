@@ -1,0 +1,626 @@
+@font-face {
+  font-family: "Andada Pro";
+  src: url("fonts/AndadaPro.ttf") format("truetype");
+  font-weight: 400 840;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Asap;
+  src: url("fonts/Asap.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* tests/colors.test.ts reads these colors, and the ones inside the marks, and measures their contrast. */
+:root {
+  --ink: #1b1a52;
+  --muted: #4b4a78;
+  --wall: #dcebe3;
+  --sheet: #ffffff;
+  --band: #26257a;
+  --error: #c8005f;
+  --warning: #a34f00;
+
+  /* The marks that Spanish puts above its letters go below here: the tilde, and the two dots of the dieresis. */
+  --mark-error: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 22' preserveAspectRatio='none'%3E%3Cpath d='M7 15C13 3 23 4 31 11S49 19 55 7' fill='none' stroke='%23c8005f' stroke-width='7.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --mark-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 22' preserveAspectRatio='none'%3E%3Ccircle cx='9' cy='11' r='5.6' fill='%23a34f00'/%3E%3Ccircle cx='24' cy='11' r='5.6' fill='%23a34f00'/%3E%3C/svg%3E");
+  --mark-clear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 22' preserveAspectRatio='none'%3E%3Cpath d='M0 11H10' stroke='%231b1a52' stroke-width='6'/%3E%3C/svg%3E");
+
+  --spanish: "Andada Pro", Georgia, serif;
+  --side: 40px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--wall);
+  color: var(--ink);
+  font:
+    400 16px / 1.5 Asap,
+    "Trebuchet MS",
+    sans-serif;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: what is hidden stays hidden, whatever its display is. */
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.only-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid currentcolor;
+  font-weight: 500;
+}
+
+/* The wall */
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px var(--side);
+}
+
+.name {
+  font: 700 26px / 1 var(--spanish);
+}
+
+.languages {
+  display: flex;
+  gap: 4px;
+}
+
+.languages button {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.languages [aria-pressed="true"] {
+  background: var(--sheet);
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  align-content: start;
+  column-gap: 48px;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 12px var(--side) 56px;
+}
+
+h1 {
+  grid-column: 1 / -1;
+  margin-bottom: 24px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* The sheet */
+
+.tabs {
+  display: flex;
+}
+
+.tabs button {
+  min-height: 48px;
+  padding: 8px 22px;
+  border-radius: 3px 3px 0 0;
+  font-weight: 500;
+}
+
+.tabs [aria-selected="true"] {
+  background: var(--sheet);
+  font-weight: 600;
+}
+
+.tabs button:focus-visible {
+  outline-offset: -5px;
+}
+
+.sheet {
+  padding: 24px 32px 20px;
+  border-radius: 0 3px 3px;
+  background: var(--sheet);
+}
+
+.sheet:has(textarea:focus-visible) {
+  outline: 3px solid var(--ink);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+}
+
+.options legend,
+.options > label {
+  font-weight: 600;
+}
+
+.options legend {
+  float: left;
+  padding: 0;
+}
+
+.choices {
+  display: flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+}
+
+.choices label {
+  position: relative;
+  cursor: pointer;
+}
+
+.choices input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choices span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+.choices input:checked + span {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.choices input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.hint {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+#now {
+  /* Safari on the iPhone gives this field its own height, unless it has no appearance. */
+  -webkit-appearance: none;
+  appearance: none;
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+
+.field {
+  display: grid;
+  position: relative;
+  font: 500 54px / 1.52 var(--spanish);
+}
+
+.field[data-size="medium"] {
+  font-size: 34px;
+}
+
+.field[data-size="long"] {
+  font-size: 20px;
+  line-height: 1.75;
+}
+
+/* The same box for both, or the marks would not be under their words. */
+.copy,
+.field textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-height: 3.04em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: normal;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.copy {
+  visibility: hidden;
+}
+
+.field textarea {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  resize: none;
+  border-radius: 0;
+  background: none;
+  outline: none;
+  caret-color: var(--error);
+}
+
+.field textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.marks {
+  position: absolute;
+  inset: 0;
+}
+
+.mark {
+  position: absolute;
+}
+
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.25em;
+}
+
+.mark.current {
+  background: var(--wall);
+}
+
+.mark::after,
+.under {
+  background-position: 0 100%;
+  background-repeat: round no-repeat;
+}
+
+.error::after,
+.under.error {
+  background-image: var(--mark-error);
+  background-size: 0.68em 0.25em;
+}
+
+.warning::after,
+.under.warning {
+  background-image: var(--mark-warning);
+  background-size: 0.46em 0.25em;
+}
+
+.clear::after,
+.under.clear {
+  background-image: var(--mark-clear);
+  background-size: 0.2em 0.25em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  padding: 14px 32px;
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.bar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.bar :focus-visible,
+footer :focus-visible {
+  outline-color: var(--sheet);
+}
+
+.privacy {
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+/* The notes */
+
+.notes {
+  padding-top: 50px;
+}
+
+.notes h2 {
+  margin-bottom: 6px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.notes ol {
+  margin-top: 12px;
+}
+
+.notes li {
+  margin: 0 -12px 12px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  overflow-wrap: break-word;
+}
+
+.notes li.current {
+  background: var(--sheet);
+}
+
+.notes li p {
+  margin-top: 4px;
+}
+
+.fragment {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0;
+  text-align: start;
+  font: 600 25px / 1.55 var(--spanish);
+}
+
+.under {
+  padding-bottom: 0.24em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.question {
+  font-weight: 500;
+}
+
+.notes .kind,
+.quote {
+  color: var(--muted);
+}
+
+.notes .kind {
+  margin-top: 3px;
+  font-size: 14.5px;
+}
+
+.question .quote {
+  color: inherit;
+}
+
+/* The lower band of the wall */
+
+footer {
+  background: var(--band);
+  color: var(--sheet);
+}
+
+.inside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 48px;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 36px var(--side) 40px;
+}
+
+footer h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+footer li {
+  margin-top: 12px;
+}
+
+footer li button {
+  padding: 9px 16px;
+  border: 1.5px solid currentcolor;
+  text-align: start;
+  font: 500 25px / 1.35 var(--spanish);
+}
+
+.about p {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.links a {
+  padding: 11px 0;
+}
+
+@media (hover: hover) {
+  .button:hover,
+  .languages button:hover,
+  .tabs button:hover,
+  .fragment:hover,
+  footer li button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --side: 20px;
+  }
+
+  .top {
+    padding: 10px var(--side);
+  }
+
+  main {
+    display: block;
+    padding: 4px 0 36px;
+  }
+
+  h1 {
+    margin-bottom: 16px;
+    padding: 0 var(--side);
+    font-size: 17px;
+  }
+
+  .tabs button {
+    flex: 1;
+    padding: 8px 6px;
+    border-radius: 0;
+    font-size: 15.5px;
+  }
+
+  .sheet {
+    padding: 18px var(--side) 16px;
+    border-radius: 0;
+  }
+
+  .sheet:has(textarea:focus-visible) {
+    outline-offset: -3px;
+  }
+
+  .options {
+    margin-bottom: 14px;
+  }
+
+  .options legend,
+  .options > label,
+  .choices {
+    width: 100%;
+  }
+
+  .choices label {
+    flex: 1;
+  }
+
+  .choices span {
+    padding: 0 4px;
+  }
+
+  .field {
+    font-size: 33px;
+    line-height: 1.5;
+  }
+
+  .field[data-size="medium"] {
+    font-size: 26px;
+  }
+
+  .field[data-size="long"] {
+    font-size: 18px;
+  }
+
+  .bar {
+    padding: 14px var(--side);
+  }
+
+  .privacy {
+    padding: 0 var(--side);
+  }
+
+  .notes {
+    padding: 26px var(--side) 0;
+  }
+
+  .fragment {
+    font-size: 22px;
+  }
+
+  .inside {
+    display: block;
+    padding: 28px var(--side) 32px;
+  }
+
+  .about {
+    margin-top: 28px;
+  }
+
+  footer li button {
+    padding: 9px 14px;
+    font-size: 20px;
+  }
+}

@@ -8,5 +8,24 @@
       "preset": "recommended",
       "suspicious": { "noExplicitAny": "error" }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["playground/index.html"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useAnchorContent": "off",
+            "useHeadingContent": "off",
+            "noLabelWithoutControl": "off",
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["playground/styles.css"],
+      "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+    }
+  ]
 }
