@@ -1,6 +1,6 @@
 # Decisions
 
-The owner approved 1 to 9 on 2026-12-23, 10 on 2026-12-24, and the look of 11 on 2026-12-26.
+The owner approved 1 to 9 on 2026-12-23, 10 on 2026-12-24, and the look and the texts of 11 on 2026-12-26.
 
 ## 1. Name
 
