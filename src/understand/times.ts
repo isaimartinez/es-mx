@@ -471,11 +471,16 @@ function findPieces(source: string, today: Day): Piece[] {
   let text = whole;
   const pieces: Piece[] = [];
   const take = (pattern: RegExp, read: (groups: Groups, span: Span, found: string) => boolean) => {
-    for (const match of [...text.matchAll(pattern)]) {
+    // Put together once at the end, because a long message can have thousands of them.
+    let left = "";
+    let from = 0;
+    for (const match of text.matchAll(pattern)) {
       const span = { start: match.index, end: match.index + match[0].length };
       if (!read(match.groups ?? {}, span, match[0])) continue;
-      text = text.slice(0, span.start) + "\uFFFC".repeat(match[0].length) + text.slice(span.end);
+      left += text.slice(from, span.start) + "\uFFFC".repeat(match[0].length);
+      from = span.end;
     }
+    text = left + text.slice(from);
   };
 
   for (const pattern of HIDDEN) take(pattern, () => true);
