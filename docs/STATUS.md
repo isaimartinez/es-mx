@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phase 2 of 0.2 is done, the [playground](../playground/README.md), and it runs only on a local computer. Neither it nor the rule of phase 1 is published: [`@isaimartinez/es-mx` 0.1.1](https://www.npmjs.com/package/@isaimartinez/es-mx), the one on npm, has 19 rules and not `date-impossible`. The next one is phase 3, publishing 0.2.0.
+**Now:** phase 3 of 0.2, publishing 0.2.0. The version, the README, the GIF and the job that puts the [playground](../playground/README.md) online are ready. On npm it is still [`@isaimartinez/es-mx` 0.1.1](https://www.npmjs.com/package/@isaimartinez/es-mx), with 19 rules and not `date-impossible`, until the owner publishes.
 
 | Version | Published | Commit and tag |
 | --- | --- | --- |
@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | **1. Dates that do not exist** | `date-impossible`, in `check` | Done. See [what it left](#what-phase-1-of-02-left) |
 | **2. Playground** | A static page that runs `check` and `understand` in the browser | Done. See [what it left](#what-phase-2-of-02-left) |
-| **3. Publish 0.2.0** | Not started | Next |
+| **3. Publish 0.2.0** | The playground on GitHub Pages, the README with its GIF, the package, the tag and the release | In progress. See [what is left](#phase-3-of-02) |
 
 ### What phase 1 of 0.2 left
 
@@ -51,7 +51,14 @@
 
 **Approved by the owner on 2026-12-26, as a native speaker:** the look of the page and all its Spanish, in `playground/text.ts`. The texts that were not in the first images were approved after the merge.
 
-**For phase 3:** `site/` is what goes to GitHub Pages, and its paths are relative, so it works inside a folder. The README does not mention the page yet, because it goes in the npm package.
+### Phase 3 of 0.2
+
+- **Nothing in `src/` changed,** so 0.2.0 is `date-impossible` and the two small changes of phase 1. The README says that no model has run with it.
+- **CI publishes the page** from `main`, only after every other job passes. A test opens it inside a folder, as on GitHub Pages, and it was seen failing with an absolute path.
+- **The GIF is `docs/playground.gif`,** and `playground/record.ts` records it. It is not in the npm package.
+- **Left, in this order:** the merge with GitHub Pages turned on, looking at the real page, `npm publish` by the owner, trying 0.2.0 from npm in an empty folder, and then the tag and the release on the commit that was published.
+
+**For the owner to decide:** the page shows the messages that the library writes for the model. For "31 de febrero" it says "No inventes otra fecha", which sounds like a scolding to a person.
 
 ## Phases
 

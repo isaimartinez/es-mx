@@ -173,7 +173,7 @@ A static page in [`playground/`](../playground/README.md) that runs the library 
 | Decision | Why |
 | --- | --- |
 | No dependencies and no bundler. `tsc` writes the modules, and `playground/build.ts` adds the rest | The library already compiles to modules that a browser runs as they are |
-| **Its commands are not in `package.json`,** and the README does not mention it yet | npm puts both files in the package, and this phase must not make it bigger |
+| **Its commands are not in `package.json`** | npm puts that file in the package, and whoever installs the library cannot run them |
 | The tests drive Chrome over its DevTools protocol, from Node | The alternative was a dependency that brings its own browser |
 | The marks are drawn under a normal `textarea` | It keeps the keyboard, the undo and the screen reader of the browser. An editable `div` has to rebuild them |
 | The underline is made of the marks that Spanish puts above its letters: the tilde for an error, the dieresis for a warning, and a plain line for a clear reading | Each one has its own shape, so it does not depend on color |
@@ -181,3 +181,5 @@ A static page in [`playground/`](../playground/README.md) that runs the library 
 | A policy in the page, with `connect-src 'none'` | "Nothing is sent" is then something that the browser enforces, and a test checks it |
 | The two typefaces are in the repository, with their license, the OFL | Asking Google for them would tell it who opens the page |
 | `?lang=en` opens it in English | So the link can be shared. The text never goes in the address |
+| It is on GitHub Pages, and CI publishes it from `main` after every other job passes | The page that goes online is the one that was tested. The job that can write to Pages runs no code of the repository |
+| The README takes the GIF from `main`, with its complete address | npm shows the same README, and the GIF does not have to be in the package. **`docs/playground.gif` cannot be moved:** the page of each version on npm keeps asking for it there |
