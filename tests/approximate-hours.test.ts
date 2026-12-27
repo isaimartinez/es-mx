@@ -158,8 +158,7 @@ describe("a number after a day that was not understood lowers the confidence, an
     ["el jueves hacia las 5", "el jueves: 2027-03-11, medium"],
     ["el jueves a las 25", "el jueves: 2027-03-11, medium"],
     ["el jueves tipo 17", "el jueves: 2027-03-11, medium"],
-    ["el jueves puedo tipo 5", "el jueves: 2027-03-11, medium"],
-    ["mañana puedo de 4 a 6", "mañana: 2027-03-10, medium"],
+    ["el jueves puedo 5", "el jueves: 2027-03-11, medium"],
     ["el jueves 9 hrs", "el jueves: 2027-03-11, medium"],
     ["el jueves 12 hrs", "el jueves: 2027-03-11, medium"],
     ["el jueves 5hrs", "el jueves: 2027-03-11, medium"],
@@ -167,7 +166,7 @@ describe("a number after a day that was not understood lowers the confidence, an
     ["mañana tipo 0", "mañana: 2027-03-10, medium"],
     ["mañana casi las 5", "mañana: 2027-03-10, medium"],
     ["mañana puedo desde 5", "mañana: 2027-03-10, medium"],
-    ["mañana puedo entre 4 y 6", "mañana: 2027-03-10, medium"],
+    ["mañana puedo entre 5", "mañana: 2027-03-10, medium"],
     ["el jueves 2 horas", "el jueves: 2027-03-11, medium"],
     ["el jueves 1730", "el jueves: 2027-03-11, medium"],
     ["mañana 5.30", "mañana: 2027-03-10, medium"],
@@ -264,7 +263,6 @@ describe("numbers that are not an hour", () => {
 describe("what is still missed, as docs/understand.md says", () => {
   const thursday = "el jueves: 2027-03-11, high";
   reads([
-    ["el jueves puedo a las 5", thursday, "a las 5: 2027-03-09 17:00, medium"],
     ["el jueves tipo 5 o 6", "el jueves tipo 5: 2027-03-11 17:00, medium"],
     ["el jueves tipo mediodía", thursday],
     ["el jueves a eso del mediodía", thursday, "del mediodía: 2027-03-09 12:00 to 14:00, medium"],

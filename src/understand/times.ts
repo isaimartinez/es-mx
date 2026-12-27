@@ -11,6 +11,7 @@ import {
   beforeBridge,
   beforeHour,
   beforePlace,
+  betweenDayAndHour,
   countedThings,
   early,
   holyDays,
@@ -569,7 +570,10 @@ function findPieces(source: string, today: Day): Piece[] {
   return pieces.sort((a, b) => a.start - b.start);
 }
 
-const GLUE = /^(?:[\s,]|(?<!\p{L})(?:del?|el|en|por|como|pero|mismo)(?!\p{L}))*$/u;
+const GLUE_WORDS = "del?|el|en|por|como|pero|mismo";
+const GLUE = new RegExp(`^(?:[\\s,]|(?<!\\p{L})(?:${GLUE_WORDS})(?!\\p{L}))*$`, "u");
+/** "El jueves puedo a las 5" */
+const VERB = new RegExp(`^(?:[\\s,]|(?<!\\p{L})(?:${GLUE_WORDS}|${anyOf(betweenDayAndHour)})(?!\\p{L}))*$`, "u");
 
 const OR = /^\s*(?:,|,?\s+[ouy])\s+(?:el\s+)?$/;
 const isWeekday = (piece: Piece) => piece.kind === "day" && piece.role === "weekday";
@@ -595,10 +599,28 @@ function fits(group: readonly Piece[], piece: Piece): boolean {
 
 function joinPieces(text: string, pieces: readonly Piece[]): Piece[][] {
   const groups: Piece[][] = [];
+  let denied: ReadonlySet<Piece | undefined> | undefined;
+  /** In "no puedo el jueves, puedo a las 5", the hour is not of that Thursday. */
+  const isDenied = (piece: Piece) => {
+    const times = () => pieces.map(({ start, end, kind }) => ({ start, end, hasDay: kind === "day" }));
+    denied ??= new Set([...findDenied(text, times())].map((index) => pieces[index]));
+    return denied.has(piece);
+  };
+  /** Only a day with its hour or its part of the day, and in "a las 5 puedo, el jueves no" the comma splits them. */
+  const joinsByVerb = (group: readonly Piece[], piece: Piece, between: string) => {
+    if (!VERB.test(between)) return false;
+    const days = [...group, piece].filter(({ kind }) => kind === "day");
+    const hasItsDay = piece.kind === "day" ? days.length === 1 && !between.includes(",") : days.length > 0;
+    if (!hasItsDay || (piece.kind === "part" && group.some(({ kind }) => kind !== "day"))) return false;
+    // "Hasta el jueves puedo a las 5" is many days.
+    const isBound = days.some(({ start }) => DAY_BOUND.test(text.slice(Math.max(0, start - 30), start)));
+    return !isBound && !days.some(isDenied);
+  };
   for (const piece of pieces) {
     const group = groups.at(-1);
     const last = group?.at(-1);
-    if (group && last && GLUE.test(text.slice(last.end, piece.start)) && fits(group, piece)) group.push(piece);
+    const between = text.slice(last?.end ?? 0, piece.start);
+    if (group && fits(group, piece) && (GLUE.test(between) || joinsByVerb(group, piece, between))) group.push(piece);
     else groups.push([piece]);
   }
   // In "el jueves o viernes de la próxima semana", the week is for both.
