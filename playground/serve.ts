@@ -16,9 +16,11 @@ const TYPES: Record<string, string> = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-export async function serve(port = 0) {
+/** `folder` is where the page is, as in "/es-mx/" on GitHub Pages. Outside of it there is nothing. */
+export async function serve(port = 0, folder = "/") {
   const server = createServer((request, response) => {
-    const { pathname } = new URL(request.url ?? "/", "http://localhost");
+    const asked = new URL(request.url ?? "/", "http://localhost").pathname;
+    const pathname = asked.startsWith(folder) ? asked.slice(folder.length - 1) : "";
     // `normalize` takes out every "..", so nothing outside of site/ can be asked for.
     const path = join(SITE, normalize(pathname === "/" ? "/index.html" : pathname));
     if (!statSync(path, { throwIfNoEntry: false })?.isFile()) {
@@ -29,7 +31,7 @@ export async function serve(port = 0) {
     createReadStream(path).pipe(response);
   });
   await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
-  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, close: () => server.close() };
+  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}${folder}`, close: () => server.close() };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
