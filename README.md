@@ -10,6 +10,10 @@ A Mexican Spanish layer on top of any language model. TypeScript, no dependencie
 
 The checks catch patterns, not meaning. **A reply that passes can still be wrong.**
 
+**[Try it in your browser](https://isaimartinez.github.io/es-mx/?lang=en)**, with nothing to install. The page checks a reply and reads a message. It calls no model, and what you type is not sent anywhere.
+
+[![Someone types a reply in the page, and "Vale", "os" and "31 de febrero" are marked as errors. Then they type a message, and the page reads "el próximo jueves a las 5" and "500 varos".](https://raw.githubusercontent.com/isaimartinez/es-mx/main/docs/playground.gif)](https://isaimartinez.github.io/es-mx/?lang=en)
+
 ## Does it help?
 
 **In one thing, with the only model measured.** Qwen3 4B, a small local model, keeps the "usted" with the layer and does not without it. In other tasks the layer does not help, and it breaks some.
@@ -24,8 +28,8 @@ The checks catch patterns, not meaning. **A reply that passes can still be wrong
 
 - **It breaks things too.** 10 cases go from failing to passing, and 8 from passing to failing. Without the layer the model says that it does not know the price of the dollar today, and with it, it makes one up.
 - **The repairs work most of the time, and not always.** A rule stops days that do not exist, such as "jueves 17 de marzo" when the 17 is a Wednesday. It stopped 9 replies, and 6 were repaired well. 1 went out saying two opposite things about the same day, 1 went out with another wrong day, and 1 ended in the safe text.
-- **The rule about dates such as "31 de febrero" has not been measured with a model.** None of the 1,860 saved replies has one, so it is not known if the model repairs them.
-- **These figures are of 0.1.1.** In 0.1.0 the repair did not say which day to write, and none of those 9 was repaired well.
+- **These figures were measured with 0.1.1.** No model has run with 0.2.0, which adds the rule about dates such as "31 de febrero". None of the 1,860 saved replies has one of those dates, so it is not known if a model repairs them.
+- **In 0.1.0 the repair did not say which day to write,** and none of those 9 was repaired well.
 - **A gap of two or three cases can be chance.** The 31 against 0 is not.
 - **Nothing is known about bigger models,** or about what the layer costs with a paid one.
 
@@ -200,7 +204,7 @@ npm pack
 ```
 
 ```bash
-npm install ../es-mx/isaimartinez-es-mx-0.1.1.tgz
+npm install ../es-mx/isaimartinez-es-mx-0.2.0.tgz
 ```
 
 The tests need Node 24, because they run from the TypeScript source: `npm test`.
@@ -208,6 +212,7 @@ The tests need Node 24, because they run from the TypeScript source: `npm test`.
 ## More
 
 - [Decisions](docs/decisions.md): the API, and why it is like this
+- [Playground](playground/README.md): the page, and how to run it on your computer
 - [Sources](docs/sources.md): where each official rule comes from
 - [Evals](evals/README.md) and [results](results/README.md): how it was measured, and every reply
 - [Agent log](docs/agent-log.md): how it was built with agents, and what went wrong
