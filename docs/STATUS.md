@@ -1,11 +1,12 @@
 # Status
 
-**Now:** phase 3 of 0.2, publishing 0.2.0. The version, the README, the GIF and the job that puts the [playground](../playground/README.md) online are ready. On npm it is still [`@isaimartinez/es-mx` 0.1.1](https://www.npmjs.com/package/@isaimartinez/es-mx), with 19 rules and not `date-impossible`, until the owner publishes.
+**Now:** 0.2 is finished. [`@isaimartinez/es-mx` 0.2.0](https://www.npmjs.com/package/@isaimartinez/es-mx) is on npm, with 20 rules, and the [playground](../playground/README.md) is [online](https://isaimartinez.github.io/es-mx/). No other phase is planned.
 
 | Version | Published | Commit and tag |
 | --- | --- | --- |
 | 0.1.0 | 2026-12-25 | `6b8e7f5`, `v0.1.0` |
 | 0.1.1 | 2026-12-26 | `ac952e4`, `v0.1.1` |
+| 0.2.0 | 2026-12-26 | `c688666`, `v0.2.0`, with a [release](https://github.com/isaimartinez/es-mx/releases/tag/v0.2.0) |
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -24,7 +25,7 @@
 | --- | --- | --- |
 | **1. Dates that do not exist** | `date-impossible`, in `check` | Done. See [what it left](#what-phase-1-of-02-left) |
 | **2. Playground** | A static page that runs `check` and `understand` in the browser | Done. See [what it left](#what-phase-2-of-02-left) |
-| **3. Publish 0.2.0** | The playground on GitHub Pages, the README with its GIF, the package, the tag and the release | In progress. See [what is left](#phase-3-of-02) |
+| **3. Publish 0.2.0** | The playground on GitHub Pages, the README with its GIF, the package, the tag and the release | Done. See [what it left](#what-phase-3-of-02-left) |
 
 ### What phase 1 of 0.2 left
 
@@ -51,12 +52,16 @@
 
 **Approved by the owner on 2026-12-26, as a native speaker:** the look of the page and all its Spanish, in `playground/text.ts`. The texts that were not in the first images were approved after the merge.
 
-### Phase 3 of 0.2
+### What phase 3 of 0.2 left
 
 - **Nothing in `src/` changed,** so 0.2.0 is `date-impossible` and the two small changes of phase 1. The README says that no model has run with it.
 - **CI publishes the page** from `main`, only after every other job passes. A test opens it inside a folder, as on GitHub Pages, and it was seen failing with an absolute path.
 - **The GIF is `docs/playground.gif`,** and `playground/record.ts` records it. It is not in the npm package.
-- **Left, in this order:** the merge with GitHub Pages turned on, looking at the real page, `npm publish` by the owner, trying 0.2.0 from npm in an empty folder, and then the tag and the release on the commit that was published.
+- **GitHub Pages has to be on before the job `pages` runs.** Its first run failed because the merge came first. It was turned on and that job ran again, with the same commit.
+- **The real page was checked** in Chrome, in the size of a phone and of a computer: both modes, both languages, nothing asked for outside of its folder, and its 44 files are the ones built from `main`.
+- **0.2.0 was installed from npm** in empty folders, on Node 24.24.0 and 25.2.1. Its code is the same as the build of `c688666`. The snippets of the README that check a reply and read a message print what it says, and the command works. The one for a local model ran against a scripted server, and the one for Claude only until it asks for the SDK. Node 20 was tried only in CI, before publishing.
+
+**Not verified:** the page on a real phone, in Firefox and with a screen reader, and the GIF on the page of npm, which asks who opens it to prove that they are a person.
 
 **Approved by the owner on 2026-12-26, as a native speaker:** the page says "Revisa qué día debe ir" for a date that does not exist. The message of the library is still "No inventes otra fecha", because it is for the model. See [decision 11](decisions.md#11-the-playground).
 
