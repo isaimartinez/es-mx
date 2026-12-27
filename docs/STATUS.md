@@ -1,6 +1,11 @@
 # Status
 
-**Now:** every phase is done, and 0.1.1 is ready to publish, with a better repair message for wrong weekdays. [`@isaimartinez/es-mx` 0.1.0](https://www.npmjs.com/package/@isaimartinez/es-mx) was published on npm on 2026-12-25, from the commit `6b8e7f5`, which has the tag `v0.1.0`.
+**Now:** every phase is done, and [`@isaimartinez/es-mx` 0.1.1](https://www.npmjs.com/package/@isaimartinez/es-mx) is on npm, with a better repair message for wrong weekdays.
+
+| Version | Published | Commit and tag |
+| --- | --- | --- |
+| 0.1.0 | 2026-12-25 | `6b8e7f5`, `v0.1.0` |
+| 0.1.1 | 2026-12-26 | `ac952e4`, `v0.1.1` |
 
 **Goal:** a small open source library that makes any model more reliable in Mexican Spanish. The first real use will be an appointment bot for medical offices, but the library knows nothing about WhatsApp or appointments.
 
@@ -144,9 +149,7 @@ One branch and one pull request each. Nothing is pushed without the owner's yes.
 
 **Approved by the owner on 2026-12-25:** the new text in `src/data/messages.ts`, in its two versions, before seeing the result of each one.
 
-**Waiting for the owner:**
-
-- **Publishing 0.1.1.** The version is already in `package.json`. The steps are in [`publishing.md`](publishing.md).
+**Published as 0.1.1 on 2026-12-26.** It was installed from npm in an empty folder, on Node 24.24.0. Its code is the same as the build, the snippets of the README that check a reply and read a message print what it says, and the command works. The snippets that call a model were not run from it, and Node 20 was tried only in CI, before publishing.
 
 ### Details that are easy to lose
 
