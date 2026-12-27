@@ -85,7 +85,7 @@ In all of these, **now is Tuesday, March 9, 2027, at 10:00 in Mexico City.** The
 
 ### The choices behind them
 
-None of these comes from an official source. The owner, a native speaker, approved them on 2026-12-23, and the two about the question of an hour and a time ruled out, which came later, on 2026-12-24. The last three, about hours that are not exact, were approved on 2026-12-27. The one about a verb is also of 0.2.1, and the owner has not approved it yet.
+None of these comes from an official source. The owner, a native speaker, approved them on 2026-12-23, and the two about the question of an hour and a time ruled out, which came later, on 2026-12-24. The last three, about hours that are not exact, and the one about a verb between a day and its hour, were approved on 2026-12-27.
 
 - **"El próximo jueves" and "el jueves que viene"** are the nearest Thursday. If it is in this same week, some people mean the one after, so it asks. If it is already in the next week, both readings agree and it does not. That is why "el lunes que viene" never asks: the next Monday is always in the next week.
 - **The week starts on Monday.** On a Sunday, "la semana que viene" starts the next day.

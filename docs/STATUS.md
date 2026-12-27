@@ -81,7 +81,7 @@
 
 **After that, the verb between a day and its hour:** "el jueves puedo a las 5" returned the whole Thursday, in `high`, and today at 5. Now it is one date, with a closed list of words that can be between them. 85 of its tests failed first, and the code was broken in 78 ways, which made a test fail each time. "El jueves puedo tipo 5" and "mañana puedo de 4 a 6", which asked for the hour, now have it.
 
-**For the owner to judge, as a native speaker:** the list `betweenDayAndHour`, in `src/data/times.ts`, and the readings with a verb in [`understand.md`](understand.md#how-each-expression-is-read).
+**Approved by the owner on 2026-12-27, as a native speaker:** the readings with a verb. The list `betweenDayAndHour`, in `src/data/times.ts`, is still for the owner to judge, word by word.
 
 ## Phases
 
