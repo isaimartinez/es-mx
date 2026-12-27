@@ -9,7 +9,7 @@ import {
   type TimeMention,
 } from "../src/index.ts";
 import { TIMEZONE } from "./clock.ts";
-import { type Language, results, rulesInEnglish } from "./text.ts";
+import { type Language, messagesForPeople, results, rulesInEnglish } from "./text.ts";
 
 export type Mark = "error" | "warning" | "clear";
 
@@ -24,8 +24,10 @@ export function checkView(text: string, register: Register, language: Language):
   const findings = createLayer({ register, timezone: TIMEZONE }).check(text);
   if (findings.length === 0) return { title: say.noFindings, detail: say.noFindingsDetail, notes: [] };
   const errors = findings.filter(({ severity }) => severity === "error").length;
-  const lines = ({ rule, message }: Finding): Line[] =>
-    language === "en" ? [{ text: rulesInEnglish[rule] }, { text: message, spanish: true }] : [{ text: message }];
+  const lines = ({ rule, span, message }: Finding): Line[] => {
+    const spanish = messagesForPeople[rule]?.(text.slice(span.start, span.end)) ?? message;
+    return language === "en" ? [{ text: rulesInEnglish[rule] }, { text: spanish, spanish: true }] : [{ text: spanish }];
+  };
   return {
     title: say.findings(errors, findings.length - errors),
     ...(errors === 0 && { detail: say.warningsDetail }),

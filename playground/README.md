@@ -1,6 +1,6 @@
 # Playground
 
-A page to try the library without installing it. It has two modes, `check` and `understand`, and everything runs in the browser.
+A page to try the library without installing it. It is online at [isaimartinez.github.io/es-mx](https://isaimartinez.github.io/es-mx/), and it has two modes, `check` and `understand`, and everything runs in the browser.
 
 It uses the code of this repository and not the package on npm, which can be older.
 
@@ -22,6 +22,18 @@ node --test 'playground/tests/**/*.test.ts'
 
 The tests of the page need Google Chrome. If it is not in the usual place, set `CHROME_PATH`. With `PLAYGROUND_SHOTS=some/folder`, each one leaves a screenshot there.
 
+## Publish it
+
+The job `pages` of [`ci.yml`](../.github/workflows/ci.yml) publishes `site/` on GitHub Pages after each merge to `main`, and only if every other job passes. That page can be ahead of the package on npm, and it says so.
+
+## Record the GIF of the README
+
+It needs [ffmpeg](https://ffmpeg.org) too. Record it again when the page changes how it looks:
+
+```bash
+node playground/record.ts docs/playground.gif
+```
+
 ## Files
 
 | File | What |
@@ -32,6 +44,7 @@ The tests of the page need Google Chrome. If it is not in the usual place, set `
 | `app.ts` | The page: it draws the marks, the notes and the bar |
 | `index.html`, `styles.css` | The page has no texts of its own: `data-text` says which one goes where |
 | `build.ts`, `serve.ts` | Build the page and serve it on this computer |
+| `record.ts` | Records the GIF of the README, with the first examples of `text.ts` |
 | `fonts/` | [Andada Pro](https://github.com/huertatipografica/Andada) and [Asap](https://github.com/Omnibus-Type/Asap), from [google/fonts](https://github.com/google/fonts) on 2026-12-26, unchanged, each with its OFL license |
 
 ## What it does not do

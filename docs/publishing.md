@@ -51,16 +51,24 @@ npm needs a few minutes. The first time it served `0.0.0-stage` for a bit more t
 npm view @isaimartinez/es-mx version
 ```
 
-The tag goes on the commit that was published, with its version. For 0.1.1, from the same `main`:
+Then, in an empty folder, `npm install @isaimartinez/es-mx` and the snippets of the README.
+
+The tag goes on the commit that was published, with its version, so nothing is merged into `main` between the two. For 0.2.0:
 
 ```bash
-git tag v0.1.1
+git tag v0.2.0
 ```
 
 ```bash
-git push origin v0.1.1
+git push origin v0.2.0
 ```
 
-Then, in an empty folder, `npm install @isaimartinez/es-mx` and the first snippet of the README.
+The release on GitHub uses that tag. Its notes are short: what changed, and what is still not detected.
 
-For the next versions, change `version` in `package.json` with `npm version`, in a pull request.
+```bash
+gh release create v0.2.0 --verify-tag --title v0.2.0 --notes-file notes.md
+```
+
+For the next versions, change `version` in `package.json` with `npm version`, in a pull request. The README goes in the package, so it has to describe the new version before publishing.
+
+The [playground](../playground/README.md#publish-it) does not wait for npm. CI publishes it with each merge to `main`.

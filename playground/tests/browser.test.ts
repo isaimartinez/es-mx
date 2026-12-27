@@ -151,6 +151,25 @@ describe("the page", { concurrency: 6 }, () => {
     assert.equal(await page.run(kept), '[0,0,"","?lang=en"]');
   });
 
+  test("it works inside a folder, as on GitHub Pages", async () => {
+    const inFolder = await serve(0, "/es-mx/");
+    const page = await chrome.open(`${inFolder.url}?lang=en`, PHONE);
+    try {
+      assert.equal(await summary(page), "3 errors and 1 warning");
+      assert.equal(await page.run("[...document.fonts].filter(({ status }) => status === 'loaded').length"), 2);
+      await click(page, "[data-language=es]");
+      assert.equal(await page.run("location.pathname + location.search"), "/es-mx/");
+      assert.deepEqual(
+        page.requests.filter((url) => !url.startsWith(inFolder.url) && !url.startsWith("data:")),
+        [],
+      );
+      assert.deepEqual(page.problems, []);
+    } finally {
+      await page.close();
+      inFolder.close();
+    }
+  });
+
   test("the browser refuses to send anything", async () => {
     const page = await chrome.open(site.url, PHONE);
     try {

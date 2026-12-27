@@ -1,5 +1,5 @@
 // Every word that people read on the page, in both languages, and the examples. The Spanish of the
-// findings is not here: it comes from the library, in src/data/messages.ts.
+// findings comes from the library, in src/data/messages.ts, except for `messagesForPeople`.
 import type { Confidence, RuleId } from "../src/index.ts";
 
 export type Language = "es" | "en";
@@ -208,6 +208,14 @@ export const rulesInEnglish: Record<RuleId, string> = {
   "ungrounded-number": "This number is not in the facts or in the conversation.",
   "ungrounded-date": "This date is not in the facts or in the conversation.",
   "ungrounded-name": "This name is not in the facts or in the conversation.",
+};
+
+/**
+ * The library writes its messages for the model that repairs the reply. The ones that give it orders
+ * have another text here, for the person who reads the page.
+ */
+export const messagesForPeople: Partial<Record<RuleId, (found: string) => string>> = {
+  "date-impossible": (found) => `«${found}» no existe en el calendario. Revisa qué día debe ir.`,
 };
 
 /** The first one is already there when the page opens. All of them are fictional. */

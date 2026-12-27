@@ -1,7 +1,7 @@
 // The README and the example are run as they are written, so neither can go stale.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { isAppointment, loadCases } from "../evals/cases.ts";
@@ -64,6 +64,23 @@ test("the example also takes a model, and does not read the script then", () => 
   const printed = run("examples/medical-office.mjs", "--model", "none", "--url", "http://localhost:1/v1");
   assert.doesNotMatch(printed, /SCRIPTED|Vale/);
   assert.match(printed, /^Office: Con gusto\.$/m);
+});
+
+test("the README is the one of this version", () => {
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.ok(readme.includes(`isaimartinez-es-mx-${version}.tgz`), "the tarball has another version");
+  const measured = /^## Does it help\?$([\s\S]*?)^## /m.exec(readme)?.[1] ?? "";
+  assert.ok(measured.includes(version), "it does not say what was measured of this version");
+});
+
+test("the README shows its image on npm too, and the image exists", () => {
+  const images = [...readme.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(([, address = ""]) => address);
+  const own = "https://raw.githubusercontent.com/isaimartinez/es-mx/main/";
+  assert.equal(images.filter((address) => address.startsWith(own)).length, 1);
+  for (const address of images) {
+    assert.match(address, /^https:/);
+    if (address.startsWith(own)) assert.ok(existsSync(`${root}${address.slice(own.length)}`), address);
+  }
 });
 
 test("the figures of the README are the ones of the last run", () => {
