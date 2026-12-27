@@ -1,6 +1,6 @@
 # Status
 
-**Now:** 0.2 is finished. [`@isaimartinez/es-mx` 0.2.0](https://www.npmjs.com/package/@isaimartinez/es-mx) is on npm, with 20 rules, and the [playground](../playground/README.md) is [online](https://isaimartinez.github.io/es-mx/). A fix for `understand` waits for the owner to see [its new readings](#approximate-hours-for-021), and then it is published as 0.2.1. No other phase is planned.
+**Now:** 0.2 is finished. [`@isaimartinez/es-mx` 0.2.0](https://www.npmjs.com/package/@isaimartinez/es-mx) is on npm, with 20 rules, and the [playground](../playground/README.md) is [online](https://isaimartinez.github.io/es-mx/). A fix for `understand` has [its new readings](#approximate-hours-for-021) approved, and is not published yet: it will be 0.2.1. No other phase is planned.
 
 | Version | Published | Commit and tag |
 | --- | --- | --- |
@@ -75,7 +75,9 @@
 - **Nothing in `check` changed.** How each phrase is read, and what is still missed, is in [`understand.md`](understand.md).
 - The tests were written first, and 80 of them failed. Then the new code was broken on purpose in 83 ways. 41 of 84 passed the first time, and tests were added for them. Now each one makes a test fail.
 
-**For the owner to judge, as a native speaker:** the new rows of the table in [`understand.md`](understand.md#how-each-expression-is-read), that "tipo 5" alone returns nothing, and the lists `roughly`, `beforeHour`, `afterDuration` and the new words of `countedThings`, in `src/data/times.ts`.
+**Approved by the owner on 2026-12-27, as a native speaker:** the new readings, with "tipo 5" alone returning nothing and "9 hrs" asking for the hour.
+
+**Still for the owner to judge:** the lists `roughly`, `beforeHour`, `afterDuration` and the new words of `countedThings`, in `src/data/times.ts`.
 
 **Not done:** "el jueves puedo a las 5" is still read as two times, because of the verb between them. It is the same kind of mistake, and it is older than this fix.
 
