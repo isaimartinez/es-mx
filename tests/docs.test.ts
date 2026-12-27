@@ -17,8 +17,8 @@ const rows: Row[] = readFileSync(new URL("../docs/rules.md", import.meta.url), "
     return { rule: /`([a-z-]+)`/.exec(name)?.[1] ?? "", severity, fails: examples(fails), passes: examples(passes) };
   });
 
-test("the document has the same 19 rules as the code", () => {
-  assert.equal(rules.length, 19);
+test("the document has the same 20 rules as the code", () => {
+  assert.equal(rules.length, 20);
   assert.deepEqual(rows.map(({ rule }) => rule).toSorted(), rules.map(({ id }) => id).toSorted());
 });
 

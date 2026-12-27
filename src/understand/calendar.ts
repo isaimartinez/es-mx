@@ -27,6 +27,10 @@ export function exists(date: YearMonthDay): boolean {
   return real.year === date.year && real.month === date.month && real.day === date.day;
 }
 
+/** Without a year, February 29 can exist: some years have it. */
+export const canExist = ({ year = 2024, month, day }: Omit<YearMonthDay, "year"> & { year?: number | undefined }) =>
+  exists({ year, month, day });
+
 /** The week starts on Monday. */
 export const mondayOf = (day: Day): Day => day - ((weekdayOf(day) + 6) % 7);
 

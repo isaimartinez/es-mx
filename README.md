@@ -24,6 +24,7 @@ The checks catch patterns, not meaning. **A reply that passes can still be wrong
 
 - **It breaks things too.** 10 cases go from failing to passing, and 8 from passing to failing. Without the layer the model says that it does not know the price of the dollar today, and with it, it makes one up.
 - **The repairs work most of the time, and not always.** A rule stops days that do not exist, such as "jueves 17 de marzo" when the 17 is a Wednesday. It stopped 9 replies, and 6 were repaired well. 1 went out saying two opposite things about the same day, 1 went out with another wrong day, and 1 ended in the safe text.
+- **The rule about dates such as "31 de febrero" has not been measured with a model.** None of the 1,860 saved replies has one, so it is not known if the model repairs them.
 - **These figures are of 0.1.1.** In 0.1.0 the repair did not say which day to write, and none of those 9 was repaired well.
 - **A gap of two or three cases can be chance.** The 31 against 0 is not.
 - **Nothing is known about bigger models,** or about what the layer costs with a paid one.
@@ -140,7 +141,7 @@ console.log({ text, ok });
 
 ## What it detects, and what it does not
 
-19 rules, all with examples and limits in [`docs/rules.md`](docs/rules.md):
+20 rules, all with examples and limits in [`docs/rules.md`](docs/rules.md):
 
 | Looks for | Severity |
 | --- | --- |
@@ -148,7 +149,7 @@ console.log({ text, ok });
 | Forms from Spain and Argentina, such as "vale", "podéis" and "podés" | error |
 | Their vocabulary, such as "ordenador" and "laburo" | warning |
 | Sentences in English, and words such as "appointment" | error for a sentence, warning for a word |
-| Dates with the month first, days that do not exist, prices in dollars and figures such as "$1.250,50" | error |
+| Dates with the month first, dates that do not exist such as "31 de febrero", weekdays that are not the ones of their date, prices in dollars and figures such as "$1.250,50" | error |
 | Dates that can be read in two ways, such as "03/04/2027" | warning |
 | Hours, dates, prices and names that are not in the facts or in the conversation | warning |
 

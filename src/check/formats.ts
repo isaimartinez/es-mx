@@ -1,5 +1,6 @@
 import { afterFraction, beforeShortDate } from "../data/dates.ts";
 import { amountWords, dollarWords } from "../data/money.ts";
+import { canExist } from "../understand/calendar.ts";
 import type { Context, Match, Rule } from "./engine.ts";
 import { anyOf, findAll, wholeWords } from "./text.ts";
 
@@ -16,22 +17,31 @@ export const shortDate = (write = (word: string) => word) => {
 // With the year it is a date. Without it, "5/6" can also be a fraction, as in "1/2 tableta", so it
 // needs a word before, as in "el 5/6".
 const NUMERIC_DATE = [
-  /(?<![\d/.-])(\d{1,2})\/(\d{1,2})\/(?:\d{4}|\d{2})(?![\d/-])/g,
-  /(?<![\d/.-])(\d{1,2})([-.])(\d{1,2})\2\d{4}(?![\d/-])/g,
+  /(?<![\d/.-])(?<day>\d{1,2})\/(?<month>\d{1,2})\/(?<year>\d{4}|\d{2})(?![\d/-])/g,
+  /(?<![\d/.-])(?<day>\d{1,2})([-.])(?<month>\d{1,2})\2(?<year>\d{4})(?![\d/-])/g,
   shortDate(),
 ];
 
-type NumericDate = Match & { first: number; second: number };
+type NumericDate = Match & { first: number; second: number; year?: number; withDots: boolean };
 
 const numericDates = (text: string): NumericDate[] =>
   NUMERIC_DATE.flatMap((pattern) =>
-    [...text.matchAll(pattern)].map(({ 0: found, 1: first, 2: second, 3: third, index }) => ({
+    [...text.matchAll(pattern)].map(({ 0: found, index, groups: { day, month, year } = {} }) => ({
       start: index,
       end: index + found.length,
-      first: Number(first),
-      second: Number(third ?? second),
+      first: Number(day),
+      second: Number(month),
+      ...(year === undefined ? {} : { year: Number(year.length === 2 ? `20${year}` : year) }),
+      withDots: found.includes("."),
     })),
   );
+
+/**
+ * With the day first, "02/31/2027" still does not exist, and `date-impossible` reports it. That rule does not
+ * read dates with dots, because "31.2.2027" can be a version.
+ */
+const isLeftToAnother = ({ first, second, year, withDots }: NumericDate) =>
+  !withDots && !canExist({ day: second, month: first, year });
 
 const span = ({ start, end }: Match): Match => ({ start, end });
 
@@ -58,6 +68,7 @@ export const formatRules: readonly Rule[] = [
     find: ({ text }) =>
       numericDates(text)
         .filter(({ first, second }) => first >= 1 && first <= 12 && second > 12 && second <= 31)
+        .filter((date) => !isLeftToAnother(date))
         .map(span),
   },
   {
