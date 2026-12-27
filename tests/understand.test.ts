@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { createLayer } from "../src/index.ts";
+import { cpuTime } from "./helpers.ts";
 import { NOW, read, when } from "./understand-helpers.ts";
 
 const now = new Date(NOW);
@@ -198,9 +199,10 @@ test("openings can be filtered with start and end, as strings", () => {
 });
 
 const notSlow = (pieces: readonly string[]) => {
-  const start = performance.now();
-  for (const piece of pieces) read(piece.repeat(4000));
-  assert.ok(performance.now() - start < 2000, `${performance.now() - start} ms`);
+  const spent = cpuTime(() => {
+    for (const piece of pieces) read(piece.repeat(4000));
+  });
+  assert.ok(spent < 2000, `${spent} ms`);
 };
 
 test("a long message made to be slow is not slow", () => {
