@@ -1,6 +1,6 @@
 # Decisions
 
-The owner approved 1 to 9 on 2026-12-23, and 10 on 2026-12-24.
+The owner approved 1 to 9 on 2026-12-23, 10 on 2026-12-24, and the look of 11 on 2026-12-26.
 
 ## 1. Name
 
@@ -41,6 +41,7 @@ tests/
 evals/              phase 4: cases and runner
 results/            phase 4: saved replies and the summary
 examples/           a simulated conversation, with its Spanish in medical-office.data.mjs
+playground/         the page to try it in a browser, with its Spanish in text.ts
 scripts/            the gate for English
 docs/
 ```
@@ -49,10 +50,10 @@ docs/
 
 | It leaves out | Because |
 | --- | --- |
-| `src/data/`, `tests/`, `evals/cases/`, `results/` and `examples/*.data.mjs` | There Spanish is the data |
+| `src/data/`, `tests/`, `evals/cases/`, `results/`, `examples/*.data.mjs`, `playground/text.ts` and `playground/tests/` | There Spanish is the data |
 | In docs: text in quotes, inline code, and `text` blocks | They are phrases, or what a command prints |
 | In code: patterns, and quoted phrases in the comments | A rule about Spanish is written with Spanish words |
-| Five names and phrases, in a list | Such as the name of a law |
+| Six names and phrases, in a list | Such as the name of a law |
 
 It looks for accents and a few common words, so Spanish with none of them goes unseen.
 
@@ -164,3 +165,19 @@ All of it is implemented and tested.
 - **`openaiCompatible`** uses `fetch`, waits 60 seconds and does not retry. `body` goes into the request as it is, because servers do not agree on some names: OpenAI replaced `max_tokens` with `max_completion_tokens`, and [Ollama](https://docs.ollama.com/api/openai-compatibility) takes both.
 - A server that leaves the thinking of the model inside the text, as in "<think>", is not handled. The server has to separate it.
 - Read on 2026-12-24: the [Messages API](https://platform.claude.com/docs/en/api/messages/create), its [stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons), the types of the SDK 1.25.0, and the [chat completions of OpenAI](https://developers.openai.com/api/reference/resources/chat).
+
+## 11. The playground
+
+A static page in [`playground/`](../playground/README.md) that runs the library in the browser.
+
+| Decision | Why |
+| --- | --- |
+| No dependencies and no bundler. `tsc` writes the modules, and `playground/build.ts` adds the rest | The library already compiles to modules that a browser runs as they are |
+| **Its commands are not in `package.json`,** and the README does not mention it yet | npm puts both files in the package, and this phase must not make it bigger |
+| The tests drive Chrome over its DevTools protocol, from Node | The alternative was a dependency that brings its own browser |
+| The marks are drawn under a normal `textarea` | It keeps the keyboard, the undo and the screen reader of the browser. An editable `div` has to rebuild them |
+| The underline is made of the marks that Spanish puts above its letters: the tilde for an error, the dieresis for a warning, and a plain line for a clear reading | Each one has its own shape, so it does not depend on color |
+| In English, each finding has a line in English and then the message of the library in Spanish | The messages exist only in Spanish, and translating them would be a change in the library |
+| A policy in the page, with `connect-src 'none'` | "Nothing is sent" is then something that the browser enforces, and a test checks it |
+| The two typefaces are in the repository, with their license, the OFL | Asking Google for them would tell it who opens the page |
+| `?lang=en` opens it in English | So the link can be shared. The text never goes in the address |

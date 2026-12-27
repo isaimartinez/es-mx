@@ -1,6 +1,6 @@
 # Status
 
-**Now:** phase 1 of 0.2 is done, the rule about dates that do not exist. It is not published: [`@isaimartinez/es-mx` 0.1.1](https://www.npmjs.com/package/@isaimartinez/es-mx), the one on npm, has 19 rules and not this one. The next one is phase 2, the playground.
+**Now:** phase 2 of 0.2 is done, the [playground](../playground/README.md), and it runs only on a local computer. Neither it nor the rule of phase 1 is published: [`@isaimartinez/es-mx` 0.1.1](https://www.npmjs.com/package/@isaimartinez/es-mx), the one on npm, has 19 rules and not `date-impossible`. The next one is phase 3, publishing 0.2.0.
 
 | Version | Published | Commit and tag |
 | --- | --- | --- |
@@ -23,8 +23,8 @@
 | Phase | Work | State |
 | --- | --- | --- |
 | **1. Dates that do not exist** | `date-impossible`, in `check` | Done. See [what it left](#what-phase-1-of-02-left) |
-| **2. Playground** | Not started | Next |
-| **3. Publish 0.2.0** | Not started | |
+| **2. Playground** | A static page that runs `check` and `understand` in the browser | Done. See [what it left](#what-phase-2-of-02-left) |
+| **3. Publish 0.2.0** | Not started | Next |
 
 ### What phase 1 of 0.2 left
 
@@ -37,6 +37,22 @@
 - The new code was broken on purpose in 49 ways. 9 passed at first, and tests were added for them. Now each one makes a test fail.
 
 **Approved by the owner on 2026-12-26:** the name, the severity, the message in `src/data/messages.ts`, and the phrases that let a date pass, in `src/data/dates.ts`. "No existen", the plural, was added after that.
+
+### What phase 2 of 0.2 left
+
+- **A page in [`playground/`](../playground/README.md)** with the two modes, the examples, the states and English. `node playground/serve.ts` builds it and opens it on this computer. The choices are in [decision 11](decisions.md#11-the-playground).
+- **The library needed no change.** `src/` is the same, and its 37 modules with the page run in Chrome and in Safari.
+- **The npm package did not grow.** `npm pack --dry-run` gives 77 files and 65,293 bytes, before and after.
+- Its tests run in CI, in their own job, in the Chrome of the runner. They cover the contrast, the keyboard, 375 px, the size of what is touched, and that nothing is sent or kept.
+- The page was broken on purpose in 28 ways. 4 passed at first, and tests were added for them. Now each one makes a test fail.
+- **Checked by hand only:** Safari on a simulated iPhone 18 Pro, with typing, a long text and the date picker. **Not checked:** a real phone, Firefox, and a screen reader.
+- The two typefaces weigh 648 kB, or 320 kB with gzip. A smaller format, WOFF2 with only the letters of Spanish and English, needs a tool that is not in this repository.
+
+**Approved by the owner on 2026-12-26:** the look of the page, and the texts that were in its images.
+
+**Still for the owner to judge, as a native speaker,** all in `playground/text.ts`, because they came after that approval: "todo el día", "Del ... al ...", "Desde el ...", "Sin fecha", "Ningún dato entendido" and its explanation, the empty state of "Entender", the line about the first 100 findings, and the lines about IDs.
+
+**For phase 3:** `site/` is what goes to GitHub Pages, and its paths are relative, so it works inside a folder. The README does not mention the page yet, because it goes in the npm package.
 
 ## Phases
 

@@ -1,6 +1,6 @@
 # Agent log
 
-How this library was built with agents, what went wrong and how it was noticed. It all comes from the documents, the commits and the pull requests of this repository, from 2026-12-23 to 2026-12-25.
+How this library was built with agents, what went wrong and how it was noticed. It all comes from the documents, the commits and the pull requests of this repository, from 2026-12-23 to 2026-12-26.
 
 **How the work was split.** Agents wrote the code, the tests and the documents, one session, one branch and one pull request for each phase. The owner, a native speaker, decided what the library does, approved its Spanish, and gave the yes to everything public. Each phase starts by reading [`STATUS.md`](STATUS.md), because a new session remembers nothing.
 
@@ -170,6 +170,24 @@ The lost text did not appear in 24 tries with longer replies. It appeared in 13 
 
 **Noticed** by reading the 9 repairs, also the ones that passed.
 **Rule:** when a change is good for the score, read what passed too.
+
+## Version 0.2, phase 2: the playground
+
+**The owner approved** the look before any code, from images made with real findings of the library.
+
+### Six broken pages that were caught by a broken test
+
+To close a gap, a test got one more measure. It was wrong and it always failed, so all 6 pages that were broken on purpose looked caught. With the test fixed, one of them passed.
+
+**Noticed** because the 6 failed in the same test, and by running it on the page that was right.
+**Rule:** run the tests on the right code before breaking it. A test that always fails proves as little as one that never does.
+
+### Marks that could move without a test failing
+
+The words are in a `textarea` and the marks go where a hidden copy of the text says. When the copy broke its lines somewhere else, every test passed, because the two boxes still had the same size.
+
+**Noticed** by breaking the copy on purpose.
+**Rule:** when two things have to match, compare what makes them match, and not only their outline.
 
 ## What kept it honest
 
