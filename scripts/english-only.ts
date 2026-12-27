@@ -16,8 +16,8 @@ export const DATA = [
   /^playground\/text\.ts$/,
   /^playground\/tests\//,
 ];
-/** Not written by hand, or not in a language: hashes and names of packages. */
-const SKIPPED = [...DATA, /^package-lock\.json$/, /\.ttf$/];
+/** Not written by hand, or not in a language: hashes, names of packages, typefaces and images. */
+const SKIPPED = [...DATA, /^package-lock\.json$/, /\.(?:ttf|gif)$/];
 
 /** Names that have no English version, and the one prompt outside the data that a model reads. */
 const ALLOWED = [
