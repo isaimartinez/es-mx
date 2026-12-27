@@ -1,6 +1,6 @@
 # Status
 
-**Now:** 0.2 is finished. [`@isaimartinez/es-mx` 0.2.0](https://www.npmjs.com/package/@isaimartinez/es-mx) is on npm, with 20 rules, and the [playground](../playground/README.md) is [online](https://isaimartinez.github.io/es-mx/). No other phase is planned.
+**Now:** 0.2 is finished. [`@isaimartinez/es-mx` 0.2.0](https://www.npmjs.com/package/@isaimartinez/es-mx) is on npm, with 20 rules, and the [playground](../playground/README.md) is [online](https://isaimartinez.github.io/es-mx/). A fix for `understand` has [its new readings](#approximate-hours-for-021) approved, and is not published yet: it will be 0.2.1. No other phase is planned.
 
 | Version | Published | Commit and tag |
 | --- | --- | --- |
@@ -65,6 +65,21 @@
 **Not verified:** the page in Firefox and with a screen reader, and the GIF on the page of npm, which asks who opens it to prove that they are a person.
 
 **Approved by the owner on 2026-12-26, as a native speaker:** the page says "Revisa qué día debe ir" for a date that does not exist. The message of the library is still "No inventes otra fecha", because it is for the model. See [decision 11](decisions.md#11-the-playground).
+
+### Approximate hours, for 0.2.1
+
+- **The bug:** "el jueves tipo 5" returned the whole Thursday, in `high`, and "el jueves a eso de las 5" returned Thursday and, apart, today at 5. Now each one is one date, as "el jueves como a las 5". "17 hrs" is an exact hour.
+- **A number right after a day that nobody understood** makes the day `medium` and asks for the hour. Before, "mañana 5" was `high`.
+- The other words for the same, "alrededor de", "cerca de", "más o menos" and "aproximadamente", had the same bug and the same fix. A test had the wrong reading of "mañana más o menos a las 5 pm" as the right one, and it was changed.
+- "El jueves 11 y media" and "el jueves 2 horas" were read as a day of the month. Now they ask for the hour.
+- **Nothing in `check` changed.** How each phrase is read, and what is still missed, is in [`understand.md`](understand.md).
+- The tests were written first, and 80 of them failed. Then the new code was broken on purpose in 83 ways. 41 of 84 passed the first time, and tests were added for them. Now each one makes a test fail.
+
+**Approved by the owner on 2026-12-27, as a native speaker:** the new readings, with "tipo 5" alone returning nothing and "9 hrs" asking for the hour.
+
+**Still for the owner to judge:** the lists `roughly`, `beforeHour`, `afterDuration` and the new words of `countedThings`, in `src/data/times.ts`.
+
+**Not done:** "el jueves puedo a las 5" is still read as two times, because of the verb between them. It is the same kind of mistake, and it is older than this fix.
 
 ## Phases
 

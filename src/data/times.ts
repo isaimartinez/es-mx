@@ -80,4 +80,19 @@ export const countedThings = [
   ...["anos", "ano", "dias", "dia", "semanas", "meses", "minutos", "min", "personas", "gentes", "pacientes"],
   ...["citas", "opciones", "ninos", "ninas", "hijos", "veces", "mil", "pesos", "varos", "por ciento", "kilos", "kg"],
   ...["km", "kilometros", "metros", "mg", "ml", "cm", "pastillas", "tabletas", "piezas", "cuadras", "k", "de cada"],
+  ...["estudios", "consultas", "adultos", "familiares", "capsulas", "gotas", "dosis", "grados"],
 ];
+
+/** Before an hour they say that it is not exact: "a eso de las 5", "tipo 5". The hour is read the same. */
+export const roughly = [
+  ...["como", "tipo", "a eso de", "eso de", "por ahi de", "por ahi", "alrededor de", "cerca de"],
+  ...["mas o menos", "aproximadamente"],
+];
+
+/** Between a day and its hour, or before it: "el jueves puedo tipo 5", "llego tipo 5 el jueves". */
+export const beforeHour = [
+  ...["puedo", "podria", "llego", "llegaria", "paso", "pasaria", "voy", "seria", "nos vemos", "mejor", "pero", "mismo"],
+];
+
+/** After "14 hrs" they say that it is how long, and not when: "14 hrs de ayuno". */
+export const afterDuration = ["sin", "con", "antes", "despues", "seguidas", "diarias", "al dia", "por dia", "del dia"];

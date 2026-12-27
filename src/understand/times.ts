@@ -6,8 +6,10 @@ import { hourWords, months, weekdays } from "../data/dates.ts";
 import { questions, type SpokenDate, say } from "../data/questions.ts";
 import {
   afterBridge,
+  afterDuration,
   ahorita,
   beforeBridge,
+  beforeHour,
   beforePlace,
   countedThings,
   early,
@@ -21,6 +23,7 @@ import {
   type PartName,
   partHours,
   parts,
+  roughly,
   smallNumbers,
 } from "../data/times.ts";
 import {
@@ -97,7 +100,8 @@ const NOT_HOUR = `(?!\\d|[.,:/-]\\d|\\s*%|\\s+${anyOf(countedThings)}(?!\\p{L}))
 
 const HOUR = `\\d{1,2}|${anyOf(hourWords.slice(1))}`;
 const clock = (n: string) =>
-  `(?<hour${n}>${HOUR})(?::(?<minute${n}>[0-5]\\d)|\\s+y\\s+(?<past${n}>media|cuarto|diez|veinte))?(?:\\s+en\\s+punto)?(?:\\s*(?:(?<am${n}>a\\.?\\s?m(?!\\p{L})\\.?)|(?<pm${n}>p\\.?\\s?m(?!\\p{L})\\.?|del\\s+(?:medio)?dia)|hrs?(?!\\p{L})\\.?|horas(?!\\p{L})))?`;
+  `(?<hour${n}>${HOUR})(?::(?<minute${n}>[0-5]\\d)|\\s+y\\s+(?<past${n}>media|cuarto|diez|veinte))?(?:\\s+en\\s+punto)?(?:\\s*(?:(?<am${n}>a\\.?\\s?m(?!\\p{L})\\.?)|(?<pm${n}>p\\.?\\s?m(?!\\p{L})\\.?|del\\s+(?:medio)?dia)|(?<hrs${n}>hrs?(?!\\p{L})\\.?|horas(?!\\p{L})|h(?!\\p{L}))))?`;
+const ROUGHLY = `(?:${anyOf(roughly)}\\s+)`;
 const PART_OF_DAY = "de\\s+la\\s+(?:manana|tarde|noche|madrugada)";
 const BOUND =
   "(?:(?<before>antes\\s+de|hasta)|(?<after>despues\\s+de|a\\s+partir\\s+de|desde|pasando\\s+de|pasadas\\s+de))\\s+";
@@ -367,9 +371,9 @@ const DAYS: readonly DayPattern[] = [
     },
   ],
   [
-    // "Jueves 11", but not "jueves 11:00", "jueves 11 am" or "jueves 5 de la tarde"
+    // "Jueves 11", but not "jueves 11:00", "jueves 11 am", "jueves 11 y media" or "jueves 5 de la tarde"
     wholeWords(
-      `(?:el\\s+)?(?<weekday>${WEEKDAY})\\s+(?<day>\\d{1,2})(?!\\s*(?:[ap]\\.?\\s?m(?!\\p{L})|hrs?(?!\\p{L}))|\\s+(?:${PART_OF_DAY}|del\\s+(?:medio)?dia|a\\s+\\d))${NOT_HOUR}`,
+      `(?:el\\s+)?(?<weekday>${WEEKDAY})\\s+(?<day>\\d{1,2})(?!\\s*(?:[ap]\\.?\\s?m(?!\\p{L})|(?:h|hrs?|horas)(?!\\p{L}))|\\s+(?:${PART_OF_DAY}|del\\s+(?:medio)?dia|a\\s+\\d|y\\s+(?:media|cuarto)(?!\\p{L})))${NOT_HOUR}`,
     ),
     (groups, today, found) => dayAlone(found, today, Number(groups.day), 0, weekdayIn(groups)),
   ],
@@ -421,16 +425,28 @@ const LONE_DAY = wholeWords(
 );
 
 const TO_HOUR = wholeWords(
-  `(?:(?:al?|un|faltando)\\s+)?(?<less>cuarto|cinco|diez|veinte|5|10|15|20|25)\\s+para\\s+las?\\s+${clock("")}${NOT_HOUR}`,
+  `${ROUGHLY}{0,2}(?:(?:al?|un|faltando)\\s+)?(?<less>cuarto|cinco|diez|veinte|5|10|15|20|25)\\s+para\\s+las?\\s+${clock("")}${NOT_HOUR}`,
 );
 const HOUR_RANGE = wholeWords(
   // Not "el 11 a las 11", where the first number is a day.
-  `(?<!(?<!\\p{L})(?:el|dia)\\s+|[/-])(?<lead>(?:de|desde|entre)\\s+)?(?<las1>las?\\s+)?${clock("1")}(?:\\s+(?:a|y|hasta)\\s+|\\s?-\\s?)(?<las2>las?\\s+)?${clock("2")}${NOT_HOUR}`,
+  `(?<!(?<!\\p{L})(?:el|dia)\\s+|[/-])(?<rough>${ROUGHLY}{0,2})(?<lead>(?:de|desde|entre)\\s+)?(?<las1>las?\\s+)?${clock("1")}(?:\\s+(?:a|y|hasta)\\s+|\\s?-\\s?)(?<las2>las?\\s+)?${clock("2")}${NOT_HOUR}`,
 );
 const HOUR_CUED = wholeWords(
-  `(?:${BOUND}|(?:(?:como|tipo|eso\\s+de|alrededor\\s+de)\\s+)?(?:a|para|de|tipo|como)\\s+)(?<las>las?)\\s+${clock("")}${NOT_HOUR}`,
+  `(?:${BOUND}|${ROUGHLY}{0,3}(?:a|para|de)\\s+|${ROUGHLY}{1,3})(?<las>las?)\\s+${clock("")}${NOT_HOUR}`,
 );
-const HOUR_SHOWN = wholeWords(`(?<las>las?\\s+)?${clock("")}${NOT_HOUR}`);
+const HOUR_SHOWN = wholeWords(`(?<rough>${ROUGHLY}{0,2})(?<las>las?\\s+)?${clock("")}${NOT_HOUR}`);
+
+/**
+ * What can be before "tipo 5" or "17 hrs" for them to be an hour: nothing, another piece of time, or a
+ * word from a list. In "diabetes tipo 2" and "ayuno de 14 hrs" there is something else.
+ */
+const HOUR_CAN_START = new RegExp(
+  `(?:^|[\uFFFC.,;:!?¿¡()\n]|(?<!\\p{L})(?:(?:el|dia)\\s+\\d{1,2}|${anyOf(beforeHour)}))[^\\S\\n]*$`,
+  "u",
+);
+/** "14 hrs de ayuno", but not "17 hrs de la tarde", where the part of the day was already taken. */
+const IS_DURATION = new RegExp(`^\\s+(?:${anyOf(afterDuration)}|de(?!\\s+\uFFFC))(?!\\p{L})`, "u");
+const TYPE = /(?<!\p{L})tipo\s+$/u;
 
 const LESS: Readonly<Record<string, number>> = { cuarto: 15, cinco: 5, diez: 10, veinte: 20 };
 const PAST: Readonly<Record<string, number>> = { media: 30, cuarto: 15, diez: 10, veinte: 20 };
@@ -504,6 +520,9 @@ function findPieces(source: string, today: Day): Piece[] {
     pieces.push({ kind: "hour", ...span, ...piece });
     return true;
   };
+  const canStart = ({ start }: Span) => HOUR_CAN_START.test(text.slice(Math.max(0, start - 40), start));
+  /** "Tipo 1 y 2" is of a diabetes, and not from 1 to 2, unless it is where an hour can be. */
+  const isKind = (rough: string | undefined, span: Span) => TYPE.test(rough ?? "") && !canStart(span);
   take(TO_HOUR, (groups, span) => {
     const at = clockFrom(groups);
     if (!at || at.hour === 0) return false;
@@ -515,6 +534,7 @@ function findPieces(source: string, today: Day): Piece[] {
     const [at, until] = [clockFrom(groups, "1"), clockFrom(groups, "2")];
     if (!at || !until || !agrees(groups.las1, at) || !agrees(groups.las2, until)) return false;
     const certain = [groups.las1, groups.las2, groups.minute1, groups.minute2, at.half, until.half].some(Boolean);
+    if (!certain && isKind(groups.rough, span)) return false;
     return hourPiece(span, { at, until, weak: !certain });
   });
   take(HOUR_CUED, (groups, span) => {
@@ -527,8 +547,17 @@ function findPieces(source: string, today: Day): Piece[] {
     const at = clockFrom(groups);
     if (!at || !agrees(groups.las, at)) return false;
     const shown = groups.minute !== undefined || at.half !== undefined;
-    if (!shown && !new RegExp(`^\\s+${PART_OF_DAY}`).test(whole.slice(span.end, span.end + 20))) return false;
-    return hourPiece(span, { at, weak: false });
+    if (shown || new RegExp(`^\\s+${PART_OF_DAY}`).test(whole.slice(span.end, span.end + 20))) {
+      return hourPiece(span, { at, weak: false });
+    }
+    if (!canStart(span)) return false;
+    // "17 hrs" is an hour. "9 hrs" can also be how long, so it is asked.
+    if (groups.hrs !== undefined) {
+      if (at.hour <= 12 || IS_DURATION.test(text.slice(span.end, span.end + 20))) return false;
+      return hourPiece(span, { at, weak: groups.hrs === "horas" });
+    }
+    // "Tipo 5" needs a day or a part of the day, because alone it can be a kind of anything.
+    return TYPE.test(groups.rough ?? "") && at.hour >= 1 && at.hour <= 12 && hourPiece(span, { at, weak: true });
   });
   take(LONE_DAY, (groups, span, found) => {
     const facts = dayAlone(found, today, Number(groups.day), groups.next ? 1 : 0);
@@ -686,7 +715,13 @@ function lastOneBefore({ role, confidence, ahead }: DayPiece, day: Day, today: D
 
 /** What a question can call it, if the days say it well. If not, it repeats what the person wrote. */
 type Subject = { days: string[]; details: string[] };
-type GroupReading = { time: TimeReading; hasDay: boolean; subject?: Subject };
+type GroupReading = {
+  time: TimeReading;
+  hasDay: boolean;
+  subject?: Subject;
+  /** It has no hour, and what to ask if a number that nobody read comes after it. */
+  withoutHour?: string;
+};
 
 function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): GroupReading | null {
   const { today } = now;
@@ -758,6 +793,7 @@ function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): Gro
     time: { start, end, from, to, confidence, ...(confidence !== "high" && { clarify }) },
     hasDay: day !== undefined,
     ...(subject && { subject }),
+    ...(day && !hour && { withoutHour: days.to - days.from > 1 ? questions.whatDay : questions.whatTime }),
   });
 
   if (day?.question || (days.to - days.from > 1 && window)) subject = undefined;
@@ -815,11 +851,34 @@ function readGroup(folded: string, pieces: readonly Piece[], now: LocalNow): Gro
   return reading(from, to, confidence, question);
 }
 
+/** After a day, a number that can be its hour, even if nobody knows how to read it: "mañana 5". */
+const NUMBER_LEFT = new RegExp(
+  `^(?:[^\\S\\n]|,|(?<!\\p{L})(?:${anyOf([...roughly, ...beforeHour, "sobre", "hacia", "casi", "desde", "entre"])}|del?|el|en|por|al?|las?|[ouy])(?!\\p{L})){1,20}(?<![\\p{L}\\p{N}])(?:\\d{1,4}(?:[.:-]\\d{1,2})?|${anyOf(hourWords.slice(2))})(?:\\s?hr?s?)?(?![\\p{L}\\p{N}/]|[.:-]\\d|\\s*%|\\s+${anyOf(countedThings)}(?!\\p{L}))`,
+  "u",
+);
+
+/** Lowers a day that is followed by a number that no other time has, and asks for the hour. */
+function askForHour(folded: string, readings: readonly GroupReading[], today: Day): GroupReading[] {
+  return readings.map((reading, index) => {
+    const { time, withoutHour } = reading;
+    const { end, from } = time;
+    // What already passed has no hour to ask for: "desde ayer 38 de fiebre".
+    const passed = from !== null && from < localTime(today);
+    if (withoutHour === undefined || time.confidence !== "high" || passed) return reading;
+    const next = readings[index + 1]?.time.start ?? folded.length;
+    if (!NUMBER_LEFT.test(folded.slice(end, Math.min(next, end + 80)))) return reading;
+    return { ...reading, time: { ...time, confidence: "medium", clarify: withoutHour } };
+  });
+}
+
 /** Every time in a text, in its order. The positions are the ones of `text`. */
 export function findTimes(text: string, now: LocalNow): TimeReading[] {
   const folded = fold(text);
-  const readings = joinPieces(folded, findPieces(text, now.today)).flatMap(
-    (group) => readGroup(folded, group, now) ?? [],
+  const groups = joinPieces(folded, findPieces(text, now.today));
+  const readings = askForHour(
+    folded,
+    groups.flatMap((group) => readGroup(folded, group, now) ?? []),
+    now.today,
   );
   const denied = findDenied(
     folded,

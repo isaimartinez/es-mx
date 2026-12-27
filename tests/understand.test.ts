@@ -197,9 +197,14 @@ test("openings can be filtered with start and end, as strings", () => {
   assert.deepEqual(inside("a partir del jueves"), openings.slice(1));
 });
 
-test("a long message made to be slow is not slow", () => {
+const notSlow = (pieces: readonly string[]) => {
   const start = performance.now();
-  for (const piece of [
+  for (const piece of pieces) read(piece.repeat(4000));
+  assert.ok(performance.now() - start < 2000, `${performance.now() - start} ms`);
+};
+
+test("a long message made to be slow is not slow", () => {
+  notSlow([
     "1 ",
     "55 ",
     "mil ",
@@ -213,8 +218,9 @@ test("a long message made to be slow is not slow", () => {
     "5-",
     "el jueves no ",
     "no puedo ",
-  ]) {
-    read(piece.repeat(4000));
-  }
-  assert.ok(performance.now() - start < 2000, `${performance.now() - start} ms`);
+  ]);
+});
+
+test("a long message of approximate hours is not slow", () => {
+  notSlow(["tipo ", "tipo 5 ", "por ahí de ", "más o menos ", "mañana puedo como a ", "17 hrs "]);
 });

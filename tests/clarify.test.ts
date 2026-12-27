@@ -108,7 +108,7 @@ describe("a no that does not rule out the time", () => {
     ["No puedo más que el jueves", "el jueves: 2027-03-11, high"],
     ["Ayer pagué y no puedo entrar a la página", "Ayer: 2027-03-08, high"],
     ["Ayer fui y no puedo con el dolor", "Ayer: 2027-03-08, high"],
-    ["mañana más o menos a las 5 pm", "mañana: 2027-03-10, high", "a las 5 pm: 2027-03-09 17:00, medium"],
+    ["mañana más o menos a las 5 pm", "mañana más o menos a las 5 pm: 2027-03-10 17:00, high"],
   ]);
   asks([
     [
